@@ -2674,8 +2674,9 @@ G[8].n='Книжкові полиці';G[8].d='Розкладай іграшки
 const FR=[['Аня',71],['Макс',64],['Лера',52],['Діма',33]];
 
 // ===== СОСТОЯНИЕ =====
-let S={name:'Друг',av:0,vol:.5,sfx:1,sv:.8,wands:100,stage:0,pour:0,v:3,days:{},orns:[],hung:[],test:1,intro:0,mus:1,snow:1,sf:0,gar:'',top:'',inv:{},pl:[],tk:0,sq:0,wd:0,bx:0,demoSup:0,hero:{hat:'star',neck:'',gar:'',hold:''}};
+let S={name:'Друг',av:0,vol:.5,sfx:1,sv:.5,wands:100,stage:0,pour:0,v:3,days:{},orns:[],hung:[],test:1,intro:0,mus:1,snow:1,sf:0,gar:'',top:'',inv:{},pl:[],tk:0,sq:0,wd:0,bx:0,demoSup:0,hero:{hat:'star',neck:'',gar:'',hold:''}};
 try{if(localStorage.getItem('gm27rs')!=='r1129b'){localStorage.removeItem('gm27');localStorage.removeItem('gm27pr');localStorage.setItem('gm27rs','r1129b')}}catch(e){}try{const r=localStorage.getItem('gm27');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+if(!S.svm){if(S.sv===.8)S.sv=.5;S.svm=1}
 if(!S.v)Object.assign(S,{wands:100,stage:0,pour:0,days:{},sf:0});
 if(S.v!==3)Object.assign(S,{v:3,inv:{},pl:[],gar:'',top:'',tk:0,sq:0});
 if(!S.hero)S.hero={hat:'star',neck:'',gar:'',hold:''};
@@ -4764,7 +4765,7 @@ const SFXD={jump:"data:audio/wav;base64,UklGRuQfAABXQVZFZm10IBAAAAABAAEARKwAAIhY
 const SFXG={jump:.75,collect:1,hit:.6,fall:.65,win:.5,magic:1.7,w_start:1,w_tick:1.5,w_slow:2.2,w_win:1,w_super:1,w_shelf:1.3,w_pop:1.2,w_tap:2,buy:1,fly:1,click:1,plaque:1,r_run:2,r_jump:2,r_coin:2.5,r_mag:2.2,r_stumble:2,r_heart:2.5,r_shield:2.5,r_over:2,r_win:2,r_bg:2.5,m_pick:1.3,m_match:1.2,m_undo:1.3,m_shuf:1.1,m_next:1.1,m_over:1.1,m_win:1.1,m_ui:1.5,m_bg:1.8};      // вирівнювання гучності кожного звуку
 const SFXGAP={jump:90,collect:45,hit:150,fall:400,win:1500,magic:120,w_start:300,w_tick:30,w_slow:800,w_win:800,w_super:800,w_shelf:120,w_pop:300,w_tap:80,buy:250,fly:1300,click:70,plaque:900,r_jump:90,r_coin:35,r_mag:300,r_stumble:300,r_heart:300,r_shield:300,r_over:1500,r_win:1500,m_pick:40,m_match:120,m_undo:150,m_shuf:600,m_next:800,m_over:1000,m_win:1000,m_ui:120};  // мін. пауза між повторами, мс
 const SB={},SLAST={};
-function sfxVol(){if(SG)SG.gain.value=clampV(S.sv==null?.8:S.sv)*1.35}
+function sfxVol(){if(!S.svm){if(S.sv===.8)S.sv=.5;S.svm=1}if(SG)SG.gain.value=1.08*Math.pow(2*clampV(S.sv==null?.5:S.sv),.7)}
 function sfxLoad(){const a=getAC();if(!a||SG)return;SG=a.createGain();const cp=a.createDynamicsCompressor();SG.connect(cp);cp.connect(a.destination);sfxVol();
   Object.keys(SFXD).forEach(k=>{try{const b=atob(SFXD[k].split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
     a.decodeAudioData(u.buffer,buf=>{const d=buf.getChannelData(0);let o=0;while(o<d.length&&Math.abs(d[o])<.012)o++;SB[k]={b:buf,o:Math.max(0,o/buf.sampleRate-.004)}},()=>{})}catch(e){}})}
