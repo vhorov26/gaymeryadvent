@@ -2947,7 +2947,7 @@ function d10boss(fin,hd){
   function frame(now){if(dead&&!won)return;if(PAUSE){last=now;raf=requestAnimationFrame(frame);return}const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;tri=Math.max(0,tri-dt);
     if(!won){P.x+=(P.tx-P.x)*Math.min(1,dt*10);P.y+=(P.ty-P.y)*Math.min(1,dt*10);inv=Math.max(0,inv-dt);
       B.x+=B.vx*dt*(ph===3?1.6:ph===2?1.25:1);if(B.x<80||B.x>W-80){B.vx*=-1;B.x=Math.max(80,Math.min(W-80,B.x))}B.y=H*.19+Math.sin(t*1.3)*14;B.fl=Math.max(0,B.fl-dt);B.sh=Math.max(0,B.sh-dt);
-      fireT-=dt;if(fireT<=0){fireT=hd?.3:.26;shots.push({x:P.x,y:P.y-40});if(tri>0){shots.push({x:P.x-16,y:P.y-34,vx:-90});shots.push({x:P.x+16,y:P.y-34,vx:90})}jsfx('bs_shot')}
+      fireT-=dt;if(fireT<=0){fireT=hd?.3:.26;shots.push({x:P.x,y:P.y-40});if(tri>0){shots.push({x:P.x-16,y:P.y-34,vx:-90});shots.push({x:P.x+16,y:P.y-34,vx:90})}if(Math.random()<.6)jsfx('bs_shot')}
       atkT-=dt;if(atkT<=0)attack();if(ph>=2){frT-=dt;if(frT<=0){frT=hd?11:9;const fr=FRIENDS.length?FRIENDS[Math.random()*FRIENDS.length|0]:null;picks.push({k:'fr',g:Math.random()*3|0,x:40+Math.random()*(W-80),y:-20,vy:90,n:fr?fr.n:'Друг'})}}}
     else B.dis+=dt*.6;
     // фон
@@ -2958,13 +2958,13 @@ function d10boss(fin,hd){
     X.fillStyle='#e8eeff';X.beginPath();X.moveTo(0,H);for(let i=0;i<=8;i++)X.lineTo(i*W/8,H-30-Math.sin(i*1.7)*16);X.lineTo(W,H);X.fill();
     // блискавки
     for(let i=bolts.length-1;i>=0;i--){const b=bolts[i];b.t+=dt;if(b.t<.8){X.fillStyle=`rgba(255,80,110,${.12+.12*Math.sin(b.t*30)})`;X.fillRect(b.x-18,0,36,H)}
-      else if(b.t<1.05){if(!b.z){b.z=1;jsfx('bs_zap');FXL.shake(R,4,160)}X.strokeStyle='#e6f6ff';X.lineWidth=5;X.shadowColor='#7fd0ff';X.shadowBlur=20;X.beginPath();let y=B.y+30,xx=b.x;X.moveTo(xx,y);while(y<H){y+=26;xx=b.x+(Math.random()-.5)*26;X.lineTo(xx,y)}X.stroke();X.shadowBlur=0;if(!b.s){b.s=1;jsfx('hit')}if(Math.abs(P.x-b.x)<24)hurt()}
+      else if(b.t<1.05){if(!b.z){b.z=1;jsfx('bs_zap');FXL.shake(R,3,160)}X.strokeStyle='#e6f6ff';X.lineWidth=5;X.shadowColor='#7fd0ff';X.shadowBlur=20;X.beginPath();let y=B.y+30,xx=b.x;X.moveTo(xx,y);while(y<H){y+=26;xx=b.x+(Math.random()-.5)*26;X.lineTo(xx,y)}X.stroke();X.shadowBlur=0;if(!b.s){b.s=1;jsfx('hit')}if(Math.abs(P.x-b.x)<24)hurt()}
       else bolts.splice(i,1)}
     // постріли
     for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.y-=520*dt;s.x+=(s.vx||0)*dt;{const im=BI('fire');if(im){const w=20,h=w*im.height/im.width;X.drawImage(im,s.x-w/2,s.y-w/2,w,h)}else{const gg=X.createRadialGradient(s.x,s.y,0,s.x,s.y,11);gg.addColorStop(0,'#fff');gg.addColorStop(.4,'#ffe27a');gg.addColorStop(1,'#ffb02e00');X.fillStyle=gg;X.beginPath();X.arc(s.x,s.y,11,0,7);X.fill()}}
-      if(!won&&Math.abs(s.x-B.x)<70&&Math.abs(s.y-B.y)<46){shots.splice(i,1);hp--;hits++;score+=10;B.fl=.06;B.sh=.1;if(hits%2)jsfx('bs_hit');if(Math.random()<.35)BURST.push({x:s.x,y:s.y,t:0});boom(s.x,s.y,'#ffe27a',4);if(Math.random()<.09)picks.push({k:'sp',x:s.x,y:s.y,vy:60});
-        if(hp<=HP*.66&&ph===1){ph=2;FXL.flash('#8a6aff',.3);jsfx('k_crack');jsfx('bs_phase');bul.length=0;bolts.length=0;cut('p2',()=>say('Фаза 2','ph'))}
-        if(hp<=HP*.33&&ph===2){ph=3;FXL.flash('#ff3a6a',.35);jsfx('k_crack');jsfx('bs_phase');bul.length=0;bolts.length=0;picks.push({k:'hp',x:W/2,y:B.y,vy:70});cut('p3',()=>say('Буркотун лютує!','ph'))}
+      if(!won&&Math.abs(s.x-B.x)<70&&Math.abs(s.y-B.y)<46){shots.splice(i,1);hp--;hits++;score+=10;B.fl=.06;B.sh=.1;if(hits%3===0)jsfx('bs_hit');if(Math.random()<.35)BURST.push({x:s.x,y:s.y,t:0});boom(s.x,s.y,'#ffe27a',4);if(Math.random()<.09)picks.push({k:'sp',x:s.x,y:s.y,vy:60});
+        if(hp<=HP*.66&&ph===1){ph=2;FXL.flash('#8a6aff',.3);jsfx('bs_phase');bul.length=0;bolts.length=0;cut('p2',()=>say('Фаза 2','ph'))}
+        if(hp<=HP*.33&&ph===2){ph=3;FXL.flash('#ff3a6a',.35);jsfx('bs_phase');bul.length=0;bolts.length=0;picks.push({k:'hp',x:W/2,y:B.y,vy:70});cut('p3',()=>say('Буркотун лютує!','ph'))}
         if(hp<=0){hp=0;end(1);bul.length=0;bolts.length=0;boom(B.x,B.y,'#c8c0e8',60);boom(B.x,B.y,'#ffd86b',30)}scE.textContent=score;continue}
       if(s.y<-20)shots.splice(i,1)}
     // ворожі снаряди
@@ -3750,15 +3750,16 @@ const JS=(()=>{let RV=null,NB=null,CUR=null,SB=null;
  const sb=()=>bus(),pen=[0,2,4,7,9,12,14,16,19,21,24,26];
  const P=(i)=>pen[Math.max(0,Math.min(pen.length-1,i|0))];
  const SFX={
-  // битва з Хмарою
-  bs_shot(t){const f=1100+Math.random()*250;V(t,sb(),{f,f1:f*1.6,curve:.035,v:.022,d:.07});I.glass(t+.01,96+(Math.random()*3|0),.006,.25,sb())},
-  bs_hit(t){N(t,sb(),{v:.035,a:.002,d:.07,f:1400,f1:500,q:1.2});V(t,sb(),{f:260,f1:150,curve:.05,v:.035,d:.09,type:'triangle',lp:900})},
-  bs_ice(t){[0,.2,.4].forEach(d=>V(t+d,sb(),{f:1700,f1:700,curve:.3,v:.018,d:.32}));N(t,sb(),{v:.02,a:.05,d:.5,f:5000,f1:2500,q:3})},
-  bs_orb(t){V(t,sb(),{f:240,f1:620,curve:.12,v:.05,d:.22,type:'triangle',lp:1600});N(t,sb(),{v:.03,a:.01,d:.2,f:900,f1:2400,q:2});I.glass(t+.06,79,.02,.6,sb())},
-  bs_warn(t){N(t,sb(),{v:.035,a:.4,d:.75,f:500,f1:3000,q:4});V(t,sb(),{f:90,f1:140,curve:.6,v:.03,d:.75,type:'sawtooth',lp:700})},
-  bs_zap(t){N(t,sb(),{v:.11,a:.002,d:.32,type:'highpass',f:1200});V(t,sb(),{f:70,f1:40,curve:.2,v:.07,d:.35,type:'sawtooth',lp:1800});N(t+.05,sb(),{v:.05,d:.5,f:400,f1:120,q:.8})},
-  bs_boom(t){N(t,sb(),{v:.14,a:.005,d:1.3,f:900,f1:90,q:.7});V(t,sb(),{f:110,f1:38,curve:.5,v:.11,d:1,type:'triangle',lp:500});[72,76,79,84,88,91].forEach((m,i)=>I.celesta(t+.35+i*.08,m,.05,1.1,sb()));I.jingle(t+.4,.04,sb());I.jingle(t+.6,.03,sb())},
-  bs_phase(t){N(t,sb(),{v:.06,a:.02,d:.6,f:300,f1:2000,q:1.5});I.pad(t,[48,55,60],.07,1.4,sb())},
+  // битва з Хмарою — м'які, об'ємні, казкові
+  bs_shot(t){const m=84+P(Math.random()*6);I.kalimba(t,m,.011,.28,sb());N(t,sb(),{v:.004,a:.004,d:.06,f:5200,q:.8})},
+  bs_hit(t){V(t,sb(),{f:190,f1:105,curve:.06,v:.028,d:.13,type:'triangle',lp:520});N(t,sb(),{v:.01,a:.003,d:.09,f:800,f1:400,q:.6});I.vibe(t+.01,72+P(Math.random()*5),.01,.45,sb())},
+  bs_ice(t){[93,88,84,79].forEach((m,i)=>I.glass(t+i*.07,m,.011,.8,sb()));N(t,sb(),{v:.01,a:.12,d:.45,f:6500,f1:2400,q:.7})},
+  bs_orb(t){N(t,sb(),{v:.018,a:.06,d:.38,f:500,f1:2200,q:.7});I.pluck(t,55,.022,.5,sb());I.glass(t+.05,79,.01,.9,sb())},
+  bs_warn(t){I.pad(t,[48,55,63],.05,1.1,sb());N(t,sb(),{v:.012,a:.55,d:.85,f:2600,f1:7000,q:.7})},
+  bs_zap(t){N(t,sb(),{v:.07,a:.004,d:.95,f:900,f1:110,q:.5});V(t,sb(),{f:62,f1:34,curve:.25,v:.07,d:.8,type:'triangle',lp:320});I.glass(t+.02,96,.01,.8,sb());I.glass(t+.09,91,.008,.8,sb())},
+  bs_boom(t){N(t,sb(),{v:.08,a:.01,d:1.7,f:700,f1:80,q:.5});V(t,sb(),{f:92,f1:34,curve:.5,v:.09,d:1.3,type:'triangle',lp:420});I.pad(t+.15,[60,64,67,72],.09,2.6,sb());
+    [72,76,79,84,88,91,96].forEach((m,i)=>I.celesta(t+.3+i*.085,m,.045,1.5,sb()));I.jingle(t+.35,.035,sb());I.jingle(t+.75,.03,sb());I.glass(t+.9,100,.014,2,sb())},
+  bs_phase(t){I.pad(t,[53,60,65],.07,1.9,sb());I.glass(t+.1,84,.016,1.4,sb());I.glass(t+.3,91,.012,1.4,sb());N(t,sb(),{v:.014,a:.4,d:1,f:1500,f1:5000,q:.7})},
 
   // Фруктове злиття
   fz_drop(t,l=0){V(t,sb(),{f:620-l*40,f1:300-l*20,curve:.08,v:.07,d:.14});N(t,sb(),{v:.02,d:.05,type:'highpass',f:3000})},
@@ -5777,7 +5778,7 @@ function cxTut(){$('#cxtut').classList.remove('on');if(!S.cx||S.cx.tu!==1||windo
   if(busy||!$('#cxb').getBoundingClientRect().width)return;window.CXT=1;
   spot($('#cxb'),'🎁 У тебе з’явилася <b>скриня</b>! Натисни на неї',()=>{cxOpen();setTimeout(()=>
     spot($('#cxo .cxart'),'Скриня <b>сама наповнюється</b> паличками 🪄 й сніжинками ❄️ Забирати можна раз на <b>4 години</b>, а повністю вона наповнюється за <b>24 години</b> — тож заходь хоча б раз на день!',()=>
-      spot($('#cxgo'),'Перший подарунок уже чекає! Тисни <b>«Отримати»</b> 🎁',()=>{window.CXT=0;cxTake()})),450)})}
+      spot($('#cxgo'),'Перший подарунок уже чекає! Тисни <b>«Отримати»</b> 🎁',()=>{window.CXT=0;cxTake();setTimeout(welcomeTalk,2600)})),450)})}
 function cxUI(){const b=$('#cxb');if(!b)return;const st=cxState();b.classList.toggle('hid',!st);if(!st){cxTut();return}
   b.classList.toggle('ready',st.ready);
   {const n=Math.round(st.h/CXR.MAX*17),ps=document.querySelectorAll('#cxo .cxp');if(!$('#cxo').classList.contains('taking')&&!window.CXHOLD)ps.forEach(e=>e.classList.toggle('on',+e.dataset.k<n))}
@@ -5808,6 +5809,13 @@ function spot(el,txt,done){const o=$('#spo'),h=$('#spoh'),l=$('#spol');const r=e
   if(up){l.style.top='auto';l.style.bottom=(H-r.y+pad+14)+'px'}else{l.style.bottom='auto';l.style.top=(r.y+r.height+pad+14)+'px'}
   l.style.setProperty('--tx',(cx-left)+'px');o.classList.add('on');
   o.onclick=ev=>{o.classList.remove('on');o.onclick=null;const inside=ev&&ev.clientX>=r.x-pad&&ev.clientX<=r.right+pad&&ev.clientY>=r.y-pad&&ev.clientY<=r.bottom+pad;done&&done(inside)}}
+function welcomeTalk(){if(S.wlc)return;const busy=$('#intro').classList.contains('on')||$('#spo').classList.contains('on')||document.querySelector('.ov.on,#pn.on,#game.on,#shop.on,#invs.on')||window.UNLK||window.WIHP||window.FBT;
+  if(busy){clearTimeout(welcomeTalk.t);welcomeTalk.t=setTimeout(welcomeTalk,1200);return}S.wlc=1;save();
+  ISEQ={p:['Я такий радий бачити тебе тут! 🎄 Ласкаво просимо на нашу святкову галявину — тепер вона й твоя!',
+    'Щодня з <b>22 по 31 грудня</b> на тебе чекає нова гра 🎮 Грай, збирай палички 🪄 і сніжинки ❄️ — і наша ялинка ростиме все вище й пишніше!',
+    'Купуй <b>іграшки й прикраси</b>, вбирай ялинку й галявину на свій смак ✨ Кожна прикраса додає престиж 👑',
+    'Змагайся з друзями в рейтингу 🏆, зазирай на їхні галявини й надсилай подарунки 🎁',
+    'Тож — з початком <b>GAYМЕРИ Адвент 2027</b>! 🎉 З наступаючим Новим роком — і хай щастить у кожній грі! 🥂'],e:[2,4,2,4,2],last:'Почнімо! ✨',end:()=>{}};si=0;say();$('#intro').classList.add('on')}
 function unlockTalk(){if(window.UNLK||$('#intro').classList.contains('on')||$('#spo').classList.contains('on'))return;window.UNLK=1;S.unl=1;save();render();
   const talk=(p,e,last,end)=>{ISEQ={p,e,last,end};si=0;say();$('#intro').classList.add('on')};
   talk(['Ура! 🎉 Подивись, яка велика стала наша ялинка — вже <b>4 стадія</b>! Ти справжній чарівник 🪄','У мене для тебе сюрприз — дещо нове відкрилось на галявині! Зараз покажу 👀'],[2,4],'Показати ✨',()=>{
