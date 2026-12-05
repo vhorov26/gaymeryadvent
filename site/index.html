@@ -2686,7 +2686,7 @@ function drawTree(){
   const tc=S.tc&&IT[S.tc];if(tc)o+=`<defs><filter id="tcf" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="${tc.hue}"/><feColorMatrix type="saturate" values="${tc.sat}"/><feComponentTransfer><feFuncR type="linear" slope="${tc.br}"/><feFuncG type="linear" slope="${tc.br}"/><feFuncB type="linear" slope="${tc.br}"/></feComponentTransfer></filter></defs>`;
   o+=growNow?'<g class="tg">':'<g>';o+=`<image href="${d.u}" x="${x}" y="${y}" width="${w}" height="${h}"${tc?' filter="url(#tcf)"':''}/>`;
   o+=garl(x,y,w,h,s)+topp(x,y,w,h,s);
-  if(VIS){const n=Math.min(4,(S.fg&&S.fg[VIS.n])||0);for(let i=0;i<n;i++)o+=`<image href="${W3.gift}" x="${x+w/2-72+i*36+(i%2)*6}" y="${277-(i%2)*4}" width="28" height="28"/>`}
+  if(VIS){const n=Math.min(4,(S.fg&&S.fg[VIS.n])||0);for(let i=0;i<n;i++)o+=`<image href="${GBX[i%3]}" x="${x+w/2-82+i*40+(i%2)*6}" y="${270-(i%2)*4}" width="36" height="36"/>`}
   o+='</g>';growNow=0;el.innerHTML=o}
 const GAR=[0,{n:'Золота гірлянда',i:'🟡',c:['#ffd86b'],p:150,pr:60},{n:'Райдужна гірлянда',i:'🌈',c:['#ffd86b','#ff8fb1','#8fd4ff','#a8ff9b'],p:250,pr:90}];
 const PR=[20,15,25,20,30,15,15,35,25,15,20,40]; // цены игрушек в снежинках
