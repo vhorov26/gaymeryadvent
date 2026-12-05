@@ -4790,7 +4790,7 @@ new MutationObserver(()=>document.body.classList.toggle('ingame',$('#game').clas
 // ===== ПРОФИЛЬ, ЁЖИК, РЕЙТИНГ =====
 let tAv=0;
 function avs(){if(tFr===null)tFr=S.fr||'gold';if(S.ph)AVP['p:me']={ph:S.ph,fr:tFr};
-  $('#avs').innerHTML=AV.map((a,i)=>`<div class="av ${i===tAv?'on':''}" data-i="${i}" style="${avSt(i)}">${avIn(i,0)}</div>`).join('');
+  $('#avs').innerHTML=[0,1,2,3,5,4,6,9,7,8].concat(AV.map((a,i)=>i).filter(i=>i>9)).map(i=>`<div class="av ${i===tAv?'on':''}" data-i="${i}" style="${avSt(i)}">${avIn(i,0)}</div>`).join('');
   avSet($('#pbig'),tAv,1);let up=$('#avup');if(!up){const lb=document.createElement('label');lb.className='plab';lb.textContent='Своє фото';$('#avs').after(lb);up=document.createElement('div');up.id='avup';up.className='avup';lb.after(up)}
   const was=up.classList.contains('has');{const FC={none:['#ffe7ce','#f0b182'],gold:['#fff0c4','#e9b04a'],hearts:['#ffe1ec','#ff8fb4'],garland:['#e2f5df','#6fbf6a'],snow:['#e3f3ff','#8fc8f0'],stars:['#ede4ff','#b99bff'],candy:['#ffe4e4','#f07a84'],holly:['#e6f3e0','#5f9e4a']}[S.ph?tFr:'none']||['#ffe7ce','#f0b182'];up.style.setProperty('--ub',FC[0]);up.style.setProperty('--us',FC[1])}
   if(!S.ph){up.className='avup';up.innerHTML='<button class="avplus" id="avadd"><i></i></button>';$('#avadd').onclick=avPick}
