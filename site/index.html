@@ -5255,7 +5255,7 @@ const LOAD_MS=8500; // тривалість завантаження, мс — �
  window.LDGO=()=>{t0=performance.now();requestAnimationFrame(step)};if(!window.WAITON)LDGO()}
 
 // ===== МЕРЕЖА: Firebase — вхід Google, збереження, друзі, пошта, адмінка =====
-const FBC=RELEASE?Object.assign({apiKey:"AIzaSyA8EF8nUOLHSr3APeFGIQ7Ni8IiajqvR3k",authDomain:"gaymery-advent.firebaseapp.com",projectId:"gaymery-advent",storageBucket:"gaymery-advent.firebasestorage.app",messagingSenderId:"406287051189",appId:"1:406287051189:web:307762af4d7821363791fc"},/^https:$/.test(location.protocol)&&!/localhost|127\.0\.0\.1/.test(location.hostname)?{authDomain:location.host}:{}):null,NETV='10.12.2';
+const FBC=RELEASE?{apiKey:"AIzaSyA8EF8nUOLHSr3APeFGIQ7Ni8IiajqvR3k",authDomain:"gaymery-advent.firebaseapp.com",projectId:"gaymery-advent",storageBucket:"gaymery-advent.firebasestorage.app",messagingSenderId:"406287051189",appId:"1:406287051189:web:307762af4d7821363791fc"}:null,NETV='10.12.2';
 const NET={u:null,db:null,F:null,A:null,off:0,cfg:{},me:null,tester:false,ready:false,last:'',pubStage:null};
 window.NETON=!!FBC;window.NET=NET;
 const nowS=()=>Date.now()+NET.off;
@@ -5311,9 +5311,9 @@ async function netBoot(){wMsg('');wEl('wtcap').innerHTML='Підключаємо
     fs.onSnapshot(fs.doc(NET.db,'config','game'),s=>{const c=s.data()||{};NET.cfg={...c,launchAt:c.launchAt&&c.launchAt.toMillis?c.launchAt.toMillis():(c.launchAt||ADV.getTime())};waitUI();mntUI()});
     wEl('wtg').onclick=()=>{const pv=new au.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});
       au.signInWithPopup(NET.A,pv).catch(e=>{const c=(e&&e.code)||'';console.warn(e);
-        if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c))return au.signInWithRedirect(NET.A,pv);
+        if(/popup-blocked/.test(c))return wMsg('Браузер заблокував вікно входу. Дозволь спливні вікна для цього сайту й натисни ще раз.');
         if(!/popup-closed-by-user|cancelled-popup-request/.test(c))wMsg('Не вдалося увійти ('+(c||e.message||'помилка').replace(/[<>&]/g,'')+'). Спробуй ще раз або відкрий сайт у Chrome/Safari.')})};
-    au.getRedirectResult(NET.A).catch(e=>wMsg('Не вдалося увійти ('+String(e&&e.code||'').replace(/[<>&]/g,'')+')'));
+
     au.onAuthStateChanged(NET.A,async u=>{if(!u){NET.ready=false;wBtns(inApp()?'none':'login');waitUI();return}
       NET.u=u;wBtns('none');wEl('wtcap').innerHTML='Реєструємо…';const em=(u.email||'').toLowerCase();
       try{const pr=fs.doc(NET.db,'players',u.uid);let ps=await fs.getDoc(pr);
