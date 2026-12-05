@@ -112,9 +112,9 @@ function demoAPI(){
 }
 async function fbAPI(){
   const V='10.12.2',app=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),au=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),fs=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
-  const A=app.initializeApp(FIREBASE_CONFIG),auth=au.getAuth(A),db=fs.getFirestore(A);const D={config:{},invites:[],players:[],log:[]};let subs=[];const emit=()=>subs.forEach(f=>f());let started=0;
+  const A=app.initializeApp(FIREBASE_CONFIG),auth=au.getAuth(A),db=fs.getFirestore(A);const D={config:{launchAt:Date.UTC(2026,11,22,14,0)},invites:[],players:[],log:[]};let subs=[];const emit=()=>subs.forEach(f=>f());let started=0;
   const start=()=>{if(started)return;started=1;
-    fs.onSnapshot(fs.doc(db,'config','game'),s=>{const c=s.data()||{};D.config={...c,launchAt:c.launchAt?.toMillis?.()??c.launchAt};emit()});
+    fs.onSnapshot(fs.doc(db,'config','game'),s=>{const c=s.data()||{};D.config={...c,launchAt:c.launchAt?.toMillis?.()??c.launchAt??Date.UTC(2026,11,22,14,0)};emit()});
     fs.onSnapshot(fs.collection(db,'players'),s=>{D.players=s.docs.map(d=>{const x=d.data();return{uid:d.id,...x,joinedAt:x.joinedAt?.toMillis?.(),lastSeen:x.lastSeen?.toMillis?.()}});emit()});
     fs.onSnapshot(fs.query(fs.collection(db,'adminLog'),fs.orderBy('at','desc'),fs.limit(60)),s=>{D.log=s.docs.map(d=>({t:d.data().t,at:d.data().at?.toMillis?.()}));emit()})};
   const lg=t=>fs.addDoc(fs.collection(db,'adminLog'),{t,by:ME.email,at:fs.serverTimestamp()});
@@ -184,7 +184,7 @@ function openP(uid,keep){const p=API.get().players.find(x=>x.uid===uid);if(!p)re
   $('#gG').onclick=async()=>{const w=Math.max(0,Math.min(1000,+$('#gw').value||0)),s=Math.max(0,Math.min(5000,+$('#gs').value||0));if(!w&&!s)return toast('Вкажи кількість');await API.grant(uid,w,s,$('#gn').value.trim());toast('Нараховано '+p.name)};
   $('#pt').onclick=async()=>{await API.setTester(uid,!p.tester);toast(p.tester?'Більше не тестер':'Тепер тестер')};
   $('#pr').onclick=async()=>{const n=prompt(`Щоб скинути прогрес, введи ім’я гравця: ${p.name}`);if(n!==p.name)return n!==null&&toast('Ім’я не збігається');await API.reset(uid);toast('Прогрес скинуто')}}
-function loginScreen(err){$('#app').innerHTML=`<div class="card login"><h2 style="justify-content:center">Адмінка GAYМЕРИ</h2><p class="hint">Увійди акаунтом адміністратора</p><button class="gbtn" id="gl">${G}Увійти через Google</button>${err?`<p class="hint" style="color:#c8303f">${err}</p>`:''}</div>`;$('#gl').onclick=()=>API.signIn().catch(e=>toast('Не вдалося увійти'))}
+function loginScreen(err){$('#app').innerHTML=`<div class="card login"><h2 style="justify-content:center">Адмінка GAYМЕРИ</h2><p class="hint">Увійди акаунтом адміністратора</p><button class="gbtn" id="gl">${G}Увійти через Google</button>${err?`<p class="hint" style="color:#c8303f">${err}</p>`:''}</div>`;$('#gl').onclick=()=>API.signIn().catch(e=>{console.warn(e);if(e&&/popup-closed|cancelled-popup/.test(e.code||''))return;loginScreen('Не вдалося увійти: '+esc((e&&(e.code||e.message))||'невідома помилка'))})}
 (async()=>{API=FIREBASE_CONFIG?await fbAPI():demoAPI();
   API.onAuth(u=>{if(!u)return loginScreen();if(!ADMINS.includes(u.email)&&!API.demo)return loginScreen('Цей акаунт не має доступу до адмінки');ME=u;API.watch(render);setInterval(()=>{if(!open&&!document.activeElement.matches('input,textarea'))render()},30000)})})();
 </script></body></html>
