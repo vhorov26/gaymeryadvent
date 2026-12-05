@@ -1628,7 +1628,7 @@ html,body{touch-action:manipulation}#edt,#edt *,button,.btn{touch-action:manipul
 .m3bb.off{filter:grayscale(1) brightness(.75)}
 .m3bb.act{transform:scale(1.15) translateY(-6px);filter:drop-shadow(0 0 10px #ffe27a)}
 .m3fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:6}
-.m3rib{position:absolute;left:50%;width:min(86vw,340px);height:min(16vw,64px);margin-left:min(-43vw,-170px);background-size:100% 100%;z-index:7;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:m3rib 1.3s ease forwards}
+.m3rib{position:absolute;left:50%;width:min(86vw,340px);height:min(16vw,64px);margin-left:calc(min(86vw,340px)/-2);background-size:100% 100%;z-index:7;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:m3rib 1.3s ease forwards}
 .m3rib span{font:900 24px Koni,serif;color:#fff;-webkit-text-stroke:5px #6a1a6e;paint-order:stroke fill;margin-top:-10px}
 @keyframes m3rib{0%{transform:scale(.3);opacity:0}15%{transform:scale(1.08);opacity:1}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
 .m3n .czo{position:fixed;z-index:8;border-radius:0}
@@ -1882,7 +1882,7 @@ html,body{touch-action:manipulation}#edt,#edt *,button,.btn{touch-action:manipul
 .dlrcw .dlchar{filter:drop-shadow(0 4px 0 #0005)}
 }
 
-/* ===== Ялинкове злиття ===== */
+/* ===== Фруктове злиття ===== */
 #game:has(.mz) #gb{padding:0!important}
 .mz{position:fixed;inset:0;z-index:1;overflow:hidden;background:#b9a6d8 center/cover no-repeat;user-select:none;-webkit-user-select:none;touch-action:none}
 .mz canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -2741,7 +2741,7 @@ const RULES=['Води пальцем вліво-вправо — і я стри
 // ===== Інтро гри: назва + коротко правила; гра «заморожена», потім м'яко розганяється =====
 const GHINT=['Води пальцем вліво-вправо · збирай зірочки · стрибай монстрам на голову','Тапни — стрибок, ще раз у повітрі — подвійний · збирай монети','Тапай вільні плитки · три однакові зникають · не переповни лоток','Рухай кошик · лови сніжинки · оминай каміння · райдужна — снігопад!','Свайпай, щоб повертати · їж вогники · не врізайся','Цілься й відпускай · три однакові лопаються · кожні кілька пострілів ряд опускається!','Міняй сусідні фішки · збирай по три однакових','Веди й відпускай · однакові фрукти зливаються у більші','Три однакові на полиці зникають · швидкі комбо — більше очок','Запам’ятай вогники й повтори їх у тому ж порядку'];
 G[8]={n:'Різдвяний урок',i:'🦉',d:'Урок англійської у стилі Duolingo: слухай, перекладай, з’єднуй пари й упізнавай різдвяні фільми!'};RULES[8]='Різдвяний урок англійської! Слухай слова, збирай речення, з’єднуй пари й упізнавай фільми. У тебе 5 сердечок — не помиляйся!';GHINT[8]='Слухай · перекладай · з’єднуй пари · не втрать усі сердечка';
-G[7]={n:'Ялинкове злиття',i:'🍊',d:'Кидай фрукти й смаколики в скляну банку: однакові зливаються у більші. Створи золоту ялинкову кулю!'};RULES[7]='Веди пальцем над банкою й відпусти — фрукт падає. Два однакові зливаються в більший! Не дай банці переповнитись — і створи золоту кулю 🎄';GHINT[7]='Веди й відпускай · однакові зливаються · не переповни банку';RULESH[8]='Складний режим: фрукти трохи більші, а банка переповнюється швидше.';
+G[7]={n:'Фруктове злиття',i:'🍊',d:'Кидай фрукти й смаколики в скляну банку: однакові зливаються у більші. Створи золоту ялинкову кулю!'};RULES[7]='Веди пальцем над банкою й відпусти — фрукт падає. Два однакові зливаються в більший! Не дай банці переповнитись — і створи золоту кулю 🎄';GHINT[7]='Веди й відпускай · однакові зливаються · не переповни банку';RULESH[8]='Складний режим: фрукти трохи більші, а банка переповнюється швидше.';
 const GV={R0:-1,P:2600,Q:0};let GCTX=0;
 const _pn=performance.now.bind(performance),_dn=Date.now.bind(Date),_raf=window.requestAnimationFrame.bind(window),_caf=window.cancelAnimationFrame.bind(window),_st=window.setTimeout.bind(window),_si=window.setInterval.bind(window),_ct=window.clearTimeout.bind(window),_ci=window.clearInterval.bind(window);
 const gvMap=r=>{const{R0,P,Q}=GV;if(R0<0||r<=R0)return r;const a=r-R0;if(a<=P)return R0;const b=a-P;if(Q>0&&b<=Q){const k=b/Q;return R0+Q*(.25*k+.375*k*k)}return R0+Q*.625+(b-Q)};
@@ -3041,7 +3041,7 @@ function d10story(fin,hd){
  ['Три етапи «3 в ряд»: помий єнотика, полагодь його будиночок і прикрась кімнату до свят. Збирай 4 і 5 в ряд — це більше очок!','Міняй сусідні фішки й збирай по три однакових. За 3 в ряд — 30 очок, за 4 — 60, за 5 — 100, а каскади множать очки. За кожен етап — зірочка!','Міняй сусідні фішки · 4 і 5 в ряд дають більше очок'],
  ['Кидай фрукти й смаколики в скляну банку: однакові зливаються в більші. Створи золоту ялинкову кулю!','Веди пальцем над банкою й відпусти — фрукт падає. Два однакові зливаються в більший! Не дай банці переповнитись і створи золоту кулю 🎄','Веди й відпускай · однакові зливаються · не переповни банку'],
  ['Урок англійської: слухай, перекладай, з’єднуй пари й упізнавай різдвяні фільми!','Різдвяний урок англійської! Слухай слова, збирай речення, з’єднуй пари й упізнавай фільми. У тебе 5 сердечок — не помиляйся!','Слухай · перекладай · з’єднуй пари · бережи сердечка']];
- D.forEach((x,i)=>{G[i].d=x[0];RULES[i]=x[1];GHINT[i]=x[2]});G[7].n='Ялинкове злиття';G[8].n='Різдвяний урок';G[9].n='Фінал: зірка';
+ D.forEach((x,i)=>{G[i].d=x[0];RULES[i]=x[1];GHINT[i]=x[2]});G[7].n='Фруктове злиття';G[8].n='Різдвяний урок';G[9].n='Фінал: зірка';
  G.forEach((g,k)=>{g.i=`<i class="qi" style="background-image:url(${QI[k]})"></i>`;g.r=1});
  const o=d10sync;d10sync=()=>{o();GHINT[9]=S.d10v==='s'?'Допомагай друзям · збирай промінчики зірки':'Води пальцем · ухиляйся · вогники летять самі'};d10sync()})();
 
@@ -3745,7 +3745,7 @@ const JS=(()=>{let RV=null,NB=null,CUR=null,SB=null;
  const sb=()=>bus(),pen=[0,2,4,7,9,12,14,16,19,21,24,26];
  const P=(i)=>pen[Math.max(0,Math.min(pen.length-1,i|0))];
  const SFX={
-  // Ялинкове злиття
+  // Фруктове злиття
   fz_drop(t,l=0){V(t,sb(),{f:620-l*40,f1:300-l*20,curve:.08,v:.07,d:.14});N(t,sb(),{v:.02,d:.05,type:'highpass',f:3000})},
   fz_land(t,l=0){V(t,sb(),{f:180-l*8,f1:90,curve:.05,v:.035,d:.09,type:'triangle',lp:600})},
   fz_merge(t,l=0){const m=67+P(l);N(t,sb(),{v:.06,a:.003,d:.12,f:900+l*60,f1:300,q:2});V(t,sb(),{f:260+l*20,f1:900+l*90,curve:.06,v:.07,d:.13});I.kalimba(t+.03,m,.09,.6,sb());I.celesta(t+.05,m+12,.04,.7,sb());if(l>=5){I.jingle(t+.05,.04,sb());I.jingle(t+.13,.03,sb())}if(l>=8)I.pad(t+.05,[m-12,m-5,m],.08,1.2,sb())},
@@ -3934,6 +3934,7 @@ const JS=(()=>{let RV=null,NB=null,CUR=null,SB=null;
    if(typeof mus!=='undefined'&&S.mus&&typeof mStarted!=='undefined'&&mStarted&&!document.hidden)setTimeout(()=>{if(!CUR)mus.play().catch(()=>{})},fade*1000)};
   try{if(typeof mus!=='undefined')mus.pause()}catch(e){}
   const H={end(){if(!done){done=1;kill(1.4)}},stop(){if(!done){done=1;kill(.35)}}};CUR=H;return H}
+ window.__gmOn=()=>!!CUR;
  return{play(n,arg,arg2){if(!fx())return;const f=SFX[n];if(f)try{f(AC.currentTime+.01,arg,arg2)}catch(e){}},music,stopAll(){if(CUR)CUR.stop()}}})();
 function jsfx(n,a,b){JS.play(n,a,b)}
 function jmusic(th){try{return JS.music(th)}catch(e){return{stop(){},end(){}}}}
@@ -4145,8 +4146,9 @@ function match3(fin,hd,st0){
         if(f.mkr.length)setTimeout(()=>jsfx('m3_sp'),80);jsfx('m3_clear',casc);if(si&&casc>=3)EMO('k2');if(casc>=2)ribbon(['','','Чудово!','Супер!','Неймовірно!','Фантастика!'][Math.min(5,casc)]);
         hud();await sl(230);await gravity();f=find();if(prog()>=1&&!f.set.size)break}
       hud()}
-    let ribT=0;function ribbon(t){const o=document.createElement('div');o.className='m3rib';o.innerHTML=`<span>${t}</span>`;o.style.backgroundImage=`url(${A('rib')})`;o.style.top=(BY+BH*.38)+'px';$('#m3n').appendChild(o);setTimeout(()=>o.remove(),1300)}
-    async function after(){if(dead)return;if(prog()>=1){over=1;await finale();return}if(moves<=0){over=1;EMO(si===0?'d1':'k3');emoT=99;lose();return}if(!findMove()){await sl(200);shuffle(1)}busy=0;idle=performance.now()}
+    let ribT=0;function ribbon(t){const o=document.createElement('div');o.className='m3rib';o.innerHTML=`<span>${t}</span>`;o.style.backgroundImage=`url(${A('rib')})`;o.style.top=(BY+BH*.38)+'px';o.style.left=(BX+BW/2)+'px';$('#m3n').appendChild(o);setTimeout(()=>o.remove(),1300)}
+    async function autoRes(){if(busy||over||dead||!find().set.size)return;busy=1;await sl(560);await resolve();return after()}
+    async function after(){if(dead)return;if(prog()>=1){over=1;await finale();return}if(moves<=0){over=1;EMO(si===0?'d1':'k3');emoT=99;lose();return}if(!findMove()){await sl(200);shuffle(1);if(find().set.size){await sl(560);await resolve();return after()}}busy=0;idle=performance.now()}
     async function swap(r1,c1,r2,c2){if(busy||over||dead)return;const a=g2[r1][c1],b=g2[r2][c2];if(!a||!b)return;busy=1;clearHint();jsfx('m3_swap');g2[r1][c1]=b;g2[r2][c2]=a;put(a,r2,c2,190);put(b,r1,c1,190);await sl(200);
       const sa=a.sp==='r'||a.sp==='b',sb2=b.sp==='r'||b.sp==='b';
       if(sa||sb2){moves--;hud();if(si&&sa&&sb2)EMO('k2');const cells=[];const tag=(q,o)=>{if(q.sp==='r'){q.tgt=o.sp==='r'?null:o.t>=0?o.t:null;if(o.sp==='r')q.all=1}if(q.sp==='b'&&o.sp==='b')q.big=1};tag(a,b);tag(b,a);
@@ -4174,7 +4176,7 @@ function match3(fin,hd,st0){
       if(boost>=0){useBoost(p);return}dn={...p,x:e.clientX,y:e.clientY};try{bd.setPointerCapture(e.pointerId)}catch(_){}};
     bd.onpointermove=e=>{if(!dn||busy)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;if(Math.max(Math.abs(dx),Math.abs(dy))>ts*.35){const hz=Math.abs(dx)>Math.abs(dy),r2=dn.r+(hz?0:Math.sign(dy)),c2=dn.c+(hz?Math.sign(dx):0),d=dn;dn=null;if(sel){sel.el.classList.remove('sel');sel=null}if(r2>=0&&r2<R&&c2>=0&&c2<C)swap(d.r,d.c,r2,c2)}};
     bd.onpointerup=e=>{if(!dn)return;const d=dn;dn=null;const q=g2[d.r][d.c];if(!q)return;if(sel&&Math.abs(sel.r-d.r)+Math.abs(sel.c-d.c)===1){const s=sel;sel.el.classList.remove('sel');sel=null;swap(s.r,s.c,d.r,d.c)}else{if(sel)sel.el.classList.remove('sel');sel=q;q.r=d.r;q.c=d.c;q.el.classList.add('sel');jsfx('ui')}};
-    document.querySelectorAll('.m3bb').forEach(b=>b.onclick=()=>{if(busy||over)return;const i=+b.dataset.b;if(!BOOST[i])return;if(i===1){BOOST[1]--;shuffle(0);hud();return}boost=boost===i?-1:i;hud();jsfx('ui')});
+    document.querySelectorAll('.m3bb').forEach(b=>b.onclick=()=>{if(busy||over)return;const i=+b.dataset.b;if(!BOOST[i])return;if(i===1){BOOST[1]--;shuffle(0);hud();autoRes();return}boost=boost===i?-1:i;hud();jsfx('ui')});
     async function useBoost(p){const i=boost;boost=-1;const{r,c}=p;if(!g2[r][c]&&!blk[r][c]){hud();return}busy=1;BOOST[i]--;hud();const[x,y]=center(r,c);
       if(i===0){FX.push({img:'bhm',x:x+ts*.3,y:y-ts*.3,w:ts*1.3,l:0,L:16,rot:-.6});await sl(160);fa('x',x,y,ts*2,{L:20});FX.push({img:'g_hit',x,y,w:ts*1.4,l:0,L:20});jsfx('k_crack');FXL.shake(bd,4,180);await blast([r*C+c],'booster')}
       else{FX.push({img:'brk',x:BX-ts,y,w:ts*2,l:0,L:20});const cells=[];for(let c2=0;c2<C;c2++)cells.push(r*C+c2);fa('l',W/2,y,BW*1.3,{L:24});jsfx('b_shoot');await sl(150);await blast(cells,'booster')}
@@ -4245,7 +4247,7 @@ function fruit(fin,hd){
    <div class="mzpop" id="mzpop"></div></div>`;
   const cvs=$('#mzc'),dpr=Math.min(2.5,devicePixelRatio||1);cvs.width=W*dpr;cvs.height=H*dpr;const X=cvs.getContext('2d');X.scale(dpr,dpr);
   // ---------- стан ----------
-  let lidOn=0,lidY=-innerHeight*.45,lidV=0,lidS=0,B=[],P=[],TX=[],RG=[],aim=cx,aimS=cx,cool=0,cur=0,nxt=0,wildCur=0,score=0,mx=-1,done=0,raf=0,lt=performance.now(),acc=0,overT=0,warn=0,shake=0,combo=0,lastM=-9,t=0,jarK=0,drops=0,warnS=0;
+  let lidOn=0,lidY=-innerHeight*.45,lidV=0,lidS=0,B=[],P=[],TX=[],RG=[],aim=cx,aimS=cx,cool=0,cur=0,nxt=0,wildCur=0,score=0,mx=-1,done=0,raf=0,lt=performance.now(),acc=0,tossT=-9,overT=0,warn=0,shake=0,combo=0,lastM=-9,t=0,jarK=0,drops=0,warnS=0;
   const BO=[hd?1:2,hd?1:2];
   let last2=[];const roll=()=>{let l;for(let k=0;k<4;k++){const r=Math.random();l=hd?(r<.28?0:r<.54?1:r<.76?2:r<.92?3:4):(r<.32?0:r<.62?1:r<.86?2:3);if(!(last2[0]===l&&last2[1]===l))break}last2=[l,last2[0]];return l};
   cur=roll();nxt=roll();
@@ -4272,7 +4274,7 @@ function fruit(fin,hd){
     if(l===LV-1&&!done){done=1;win(n)}
   }
   function wildTouch(w,o){w.wild=0;let l;if(o&&o.l<=4&&!o.dead){l=o.l;w.l=l;w.r=R[l];jsfx('fz_wild');stars(w.x,w.y,10,w.r);merge(w,o,l+1);return}l=Math.random()*5|0;w.l=l;w.r=R[l];w.pop=.5;jsfx('fz_wild');stars(w.x,w.y,10,w.r)}
-  function step(dt){
+  function step(dt){if(tossT>0)tossT-=dt;
     for(const b of B){b.px=b.x;b.py=b.y;b.vy+=1800*U*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.age+=dt;b.tc=0;
       const xl=W0+b.r,xr=W1-b.r;
       if(b.x<xl){b.x=xl;b.vx=Math.abs(b.vx)*.2;b.tc=1}if(b.x>xr){b.x=xr;b.vx=-Math.abs(b.vx)*.2;b.tc=1}
@@ -4286,7 +4288,7 @@ function fruit(fin,hd){
       if(it)continue;const vn=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(vn<-320*U){a.sq=Math.max(a.sq,.07);b.sq=Math.max(b.sq,.07)}}}
     MQ.forEach(([a,b])=>{a.dead=b.dead=0;merge(a,b,a.l+1)});
     B=B.filter(b=>!b.dead);
-    for(const b of B){if(b.px==null)continue;const xl=W0+b.r,xr=W1-b.r;b.x=Math.min(xr,Math.max(xl,b.x));if(b.y>FL-b.r)b.y=FL-b.r;b.vx=(b.x-b.px)/dt;b.vy=(b.y-b.py)/dt;if(b.tc===2&&b.vy<0&&b.vy>-60*U)b.vy=0}
+    const VC=(tossT>0?1500:380)*U,CEIL=holdY-iw*.02;for(const b of B){if(b.px==null)continue;const xl=W0+b.r,xr=W1-b.r;b.x=Math.min(xr,Math.max(xl,b.x));if(b.y>FL-b.r)b.y=FL-b.r;if(b.age>.4&&b.y-b.r<CEIL)b.y=CEIL+b.r;b.vx=(b.x-b.px)/dt;b.vy=(b.y-b.py)/dt;if(b.vy<-VC)b.vy=-VC;if(Math.abs(b.vx)>900*U)b.vx=Math.sign(b.vx)*900*U;if(b.tc===2&&b.vy<0&&b.vy>-60*U)b.vy=0}
     for(const b of B){if(b.tc){b.vx*=.985;const sp=Math.abs(b.vx)+Math.abs(b.vy);if(sp<24*U){b.vx*=.6;b.vy*=.6;b.w*=.6}b.w+=(b.vx/b.r-b.w)*.12;b.w*=.985}else b.w*=.998;if(Math.abs(b.w)<.02)b.w=0;b.rot+=b.w*dt}}
   // ---------- керування ----------
   const curR=()=>wildCur?R[2]:R[cur],lim=x=>Math.min(x1-curR()-2,Math.max(x0+curR()+2,x));
@@ -4295,7 +4297,7 @@ function fruit(fin,hd){
   cvs.onpointerup=e=>{if(done||cool>0)return;aim=e.clientX;drop()};
   function drop(){const x=lim(aim),r=curR(),y=holdY-r;const b=addBall(cur,x,y,{vy:160*U,age:0,s:1.08});if(wildCur){b.wild=1;b.l=2;b.r=R[2];wildCur=0;hudB()}jsfx('fz_drop',cur);cool=.5;drops++;cur=nxt;nxt=roll();setTimeout(setNext,180)}
   document.querySelectorAll('.mzb').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.b;if(done||!BO[i])return;
-    if(i===0){BO[0]--;jsfx('fz_toss');jarK=1;shake=7;B.forEach(q=>{q.vy-=(560+Math.random()*420)*U*(1-q.r/iw);q.vx+=(Math.random()-.5)*560*U;q.w+=(Math.random()-.5)*8;q.sq=.12});stars(cx,FL-iw*.2,16,iw*.4)}
+    if(i===0){BO[0]--;jsfx('fz_toss');jarK=1;shake=7;B.forEach(q=>{q.vy-=(720+Math.random()*480)*U*(1-q.r/iw);q.vx+=(Math.random()-.5)*640*U;tossT=.35;q.w+=(Math.random()-.5)*8;q.sq=.12});stars(cx,FL-iw*.2,16,iw*.4)}
     else{if(wildCur)return;BO[1]--;wildCur=1;jsfx('fz_wild');}
     hudB()});
   // ---------- малювання ----------
@@ -4375,7 +4377,7 @@ function fruit(fin,hd){
   // ---------- цикл ----------
   function loop(now){if(done===2)return;raf=requestAnimationFrame(loop);const dt=Math.min(.05,(now-lt)/1000);lt=now;t+=dt;if(cool>0)cool-=dt;
     acc+=dt;while(acc>=1/120){step(1/120);acc-=1/120}
-    if(!done){let risk=0,near=0;for(const b of B){if(b.age<1.3||b.wild)continue;const top=b.y-b.r;if(top<lineY)risk=1;if(top<lineY+iw*.14)near=1}
+    if(!done){let risk=0,near=0;for(const b of B){if(b.age<1.3||b.wild||tossT>-1.6||b.vy<-60*U)continue;const top=b.y-b.r;if(top<lineY)risk=1;if(top<lineY+iw*.14)near=1}
       warn=near?1:0;if(near&&!warnS){warnS=1;jsfx('fz_warn')}if(!near)warnS=0;overT=risk?overT+dt:Math.max(0,overT-dt*2);if(overT>(hd?2:2.6))lose()}
     draw()}
   function f(){return mx>=9?1:[.12,.16,.22,.3,.4,.5,.64,.78,.9][Math.max(0,mx)]}
@@ -4726,7 +4728,7 @@ function audioInit(){if(GN)return;const a=getAC();if(!a)return;try{GN=a.createGa
   Object.defineProperty(mus,'paused',{configurable:true,get:()=>!MB.want});
   epa();
 }catch(e){GN=null}setVol()} // gain-вузол потрібен, бо iOS ігнорує audio.volume
-function playM(){if(S.mus&&MUSIC){audioInit();if(AC&&AC.state!=='running')AC.resume().catch(()=>{});setVol();mus.play().catch(()=>{})}else mus.pause()}
+function playM(){if(S.mus&&MUSIC&&!(window.__gmOn&&__gmOn())){audioInit();if(AC&&AC.state!=='running')AC.resume().catch(()=>{});setVol();mus.play().catch(()=>{})}else mus.pause()}
 mus.addEventListener('playing',()=>{mStarted=1});
 mus.addEventListener('ended',()=>{mus.currentTime=0;if(S.mus)mus.play().catch(()=>{})}); // страховка: щойно трек закінчився — одразу знову
 setVol();if(S.mus&&MUSIC)mus.play().catch(()=>{}); // браузери зазвичай дозволяють звук лише після першого дотику — тоді стартуємо нижче
@@ -4755,7 +4757,7 @@ function sfxLoop(n,v0){const L={v:0,w:v0||0,s:null,g:null,dead:0,
 document.addEventListener('visibilitychange',()=>LOOPS.forEach(L=>L.upd()));
 const KICK=['pointerdown','touchend','click','keydown'],kick=()=>{const a=getAC();if(a&&a.state!=='running')a.resume().catch(()=>{});sfxLoad();if(S.mus&&MUSIC)playM();if(a&&a.state==='running'&&(!S.mus||!mus.paused))KICK.forEach(e=>removeEventListener(e,kick,true))};
 KICK.forEach(e=>addEventListener(e,kick,{capture:true,passive:true}));
-document.addEventListener('visibilitychange',()=>{if(document.hidden)mus.pause();else if(S.mus&&mStarted)mus.play().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)mus.pause();else if(S.mus&&mStarted&&!(window.__gmOn&&__gmOn()))mus.play().catch(()=>{})});
 new MutationObserver(()=>document.body.classList.toggle('ingame',$('#game').classList.contains('on'))).observe($('#game'),{attributes:true,attributeFilter:['class']});
 {const ids=['#pn','#wh','#shop','#invs','#hsh','#pf','#edt'],els=ids.map(i=>$(i)).filter(Boolean),chk=()=>document.body.classList.toggle('ovl',els.some(e=>e.id==='edt'?!e.classList.contains('hid'):e.classList.contains('on')));const mo=new MutationObserver(chk);els.forEach(e=>mo.observe(e,{attributes:true,attributeFilter:['class']}));chk()}
 // ===== ПРОФИЛЬ, ЁЖИК, РЕЙТИНГ =====
