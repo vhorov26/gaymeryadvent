@@ -5561,11 +5561,7 @@ const EXC={"ex1": ["Олень «З Різдвом»", "data:image/svg+xml;base6
 setTimeout(()=>{try{if(!RELEASE&&!S.excDemo){S.excDemo=1;S.mail=(S.mail||[]).concat(['ex1','ex2','ex3'].map((g,i)=>({id:'exd'+i,f:'Організатор',a:0,g,d:today()})));save();mailUI()}}catch(e){}},1500);
 function mlRes(m){return [m.w?`+${m.w} 🪄`:'',m.sf?`+${m.sf} ❄️`:'',m.sp?`+${m.sp} 🎡`:'',m.it&&IT[m.it]?`«${IT[m.it].n}»`:''].filter(Boolean).join(' ')}
 
-function softBell(){try{if(!S.sfx||!AC||!SG)return;if(AC.state!=='running')AC.resume();const t0=AC.currentTime+.01,out=AC.createGain();out.gain.value=1.6;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;lp.connect(out);out.connect(SG);
-  const V=(t,f,f1,v,d,cv,type)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+(cv||.045));g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(lp);o.start(t);o.stop(t+d+.03)};
-  // той самий «клік», тільки три кроки вгору + м'який хвостик
-  [1,1.26,1.5].forEach((k,i)=>{const t=t0+i*.075;V(t,980*k,640*k,.045,.11);V(t,1960*k,1280*k,.01,.06,.04);V(t,320*k,0,.012,.07)});
-  V(t0+.22,1280,0,.014,.55);V(t0+.24,1920,0,.006,.45)}catch(e){}}
+function softBell(){try{jsfx('flyw');setTimeout(()=>jsfx('c_gold'),40);setTimeout(()=>jsfx('res',5),300);setTimeout(()=>jsfx('res',8),420)}catch(e){}}
 
 // ===== ФІНАЛ ЯЛИНКИ: салют, статистика, фото галявини =====
 function myRank(){const me=prest();return 1+FRIENDS.filter(f=>prestOf(f)>me).length}
