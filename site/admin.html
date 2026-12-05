@@ -107,7 +107,7 @@ function demoAPI(){
     setConfig:async c=>{Object.assign(D.config,c);lg('Налаштування: '+Object.keys(c).join(', '));emit()},
     addInvite:async(email,name)=>{D.invites.push({email,name});lg('Запрошено '+name);emit()},
     delInvite:async email=>{D.invites=D.invites.filter(i=>i.email!==email);lg('Прибрано запрошення '+email);emit()},
-    grant:async(uid,w,sf,note)=>{const p=D.players.find(p=>p.uid===uid);p.wands+=w;p.sf+=sf;lg(`Нараховано ${p.name}: ${w?'+'+w+' паличок ':''}${sf?'+'+sf+' сніжинок':''}${note?' ('+note+')':''}`);emit()},
+    grant:async(uid,w,sf,note,sp=0)=>{const p=D.players.find(p=>p.uid===uid);p.wands+=w;p.sf+=sf;lg(`Нараховано ${p.name}: ${w?'+'+w+' паличок ':''}${sf?'+'+sf+' сніжинок':''}${note?' ('+note+')':''}`);emit()},
     reset:async uid=>{const p=D.players.find(p=>p.uid===uid);Object.assign(p,{stage:0,prestige:0,wands:100,sf:0,days:{}});lg('Скинуто прогрес '+p.name);emit()},
     setTester:async(uid,v)=>{D.players.find(p=>p.uid===uid).tester=v;lg((v?'Тестер: ':'Не тестер: ')+uid);emit()}}
 }
@@ -127,7 +127,7 @@ async function fbAPI(){
     addInvite:async(email,name)=>{await fs.setDoc(fs.doc(db,'invites',email.toLowerCase()),{name,at:fs.serverTimestamp()});lg('Запрошено '+name)},
     delInvite:async email=>{await fs.deleteDoc(fs.doc(db,'invites',email));lg('Прибрано запрошення '+email)},
     // нарахування: гра гравця сама підхопить і додасть (поле applied)
-    grant:async(uid,w,sf,note)=>{await fs.addDoc(fs.collection(db,'players',uid,'grants'),{w,sf,note:note||'',by:ME.email,at:fs.serverTimestamp(),applied:false});lg(`Нараховано ${uid}: +${w} паличок, +${sf} сніжинок`)},
+    grant:async(uid,w,sf,note,sp=0)=>{await fs.addDoc(fs.collection(db,'players',uid,'grants'),{w,sf,sp,note:note||'',by:ME.email,at:fs.serverTimestamp(),applied:false});lg(`Нараховано ${(D.players.find(p=>p.uid===uid)||{}).name||uid}: +${w} паличок, +${sf} сніжинок, +${sp} прокрутів`)},
     // скидання: гра побачить новий resetAt і почне з нуля
     reset:async uid=>{await fs.updateDoc(fs.doc(db,'players',uid),{resetAt:fs.serverTimestamp(),stage:0,prestige:0,wands:100,sf:0,days:{}});lg('Скинуто прогрес '+uid)},
     setTester:async(uid,v)=>{await fs.updateDoc(fs.doc(db,'players',uid),{tester:v});lg((v?'Тестер: ':'Не тестер: ')+uid)}}
@@ -138,7 +138,7 @@ let open=null;
 const state=c=>c.maintenance?'mnt':(c.openAll||Date.now()>=c.launchAt)?'open':'wait';
 const stName={open:'Гра відкрита',wait:'Очікування запуску',mnt:'Техобслуговування'};
 const ago=t=>{if(!t)return'—';const m=Math.round((Date.now()-t)/6e4);return m<1?'щойно':m<60?m+' хв тому':m<1440?Math.round(m/60)+' год тому':Math.round(m/1440)+' дн тому'};
-function render(){const D=API.get(),c=D.config,s=state(c);
+function render(){const KEEP={},FOC=document.activeElement&&document.activeElement.id;document.querySelectorAll('#app input[id],#sh input[id]').forEach(e=>{if(e.id!=='la'||FOC==='la')KEEP[e.id]=e.value});const D=API.get(),c=D.config,s=state(c);
     const ms=c.launchAt-Date.now();
   $('#app').innerHTML=`<header><h1>Адмінка GAYМЕРИ<small>адвент 2027</small></h1><span class="pill ${s}"><i></i>${stName[s]}</span>${API.demo?'<span class="pill demo">демо-режим</span>':''}<span class="who">${ME.photo?`<img src="${esc(ME.photo)}" alt="">`:''}${esc(ME.email)}</span>${API.demo?'':'<button class="btn l s" id="out">Вийти</button>'}</header>
   <div class="grid">
@@ -156,18 +156,26 @@ function render(){const D=API.get(),c=D.config,s=state(c);
     <div class="hint" style="margin-top:0">Тестери заходять у гру до запуску й під час техобслуговування. Познач себе або тестовий акаунт у списку гравців.</div>
     ${D.players.filter(p=>p.tester).map(p=>`<div class="pl" data-u="${p.uid}"><span class="av" style="${p.photo?`background-image:url(${esc(p.photo)})`:''}">${p.photo?'':esc((p.name||'?')[0])}</span><span class="nm"><b>${esc(p.name)}</b><small>${esc(p.email)}</small></span><span class="tag t">тестер</span></div>`).join('')||'<p class="hint">Поки немає тестерів</p>'}</div>
   </div>
+  <div class="card" style="margin-top:14px"><h2>${IC.wand} Подарунок усім</h2>
+   <div class="row"><input type="number" id="aw" placeholder="палички" min="0" max="1000"><input type="number" id="as" placeholder="сніжинки" min="0" max="5000"><input type="number" id="ap" placeholder="прокрути" min="0" max="20"></div>
+   <input id="an" placeholder="текст листа, напр. «З Новим роком!»" style="margin-top:8px"><button class="btn g" id="aG" style="margin-top:8px;width:100%">Надіслати всім (${D.players.length})</button>
+   <div class="hint">Кожен гравець отримає лист на пошту в грі з цими ресурсами.</div></div>
   <div class="card" style="margin-top:14px"><h2>${IC.users} Гравці <span class="n">${D.players.length} зареєстровано</span></h2>
    ${D.players.slice().sort((x,y)=>(y.prestige||0)-(x.prestige||0)).map(p=>pRow(p)).join('')||'<p class="hint">Поки ніхто не зареєструвався. Надішли друзям посилання на гру.</p>'}
    <div class="hint">Зареєструватися може будь-хто з посиланням — через вхід Google. Натисни на гравця, щоб нарахувати ресурси, зробити тестером чи скинути прогрес.</div></div>
   <div class="card" style="margin-top:14px"><h2>${IC.users} Побажання <span class="n">${(D.wishes||[]).length}</span></h2>
    ${(D.wishes||[]).map(w=>`<div class="wish"><b>${esc(w.name||'Гравець')}</b><small>${w.at?kyiv(w.at):''}${w.score?' · '+w.score+' очок':''}</small><p>${esc(w.text||'')}</p></div>`).join('')||'<p class="hint">Побажання з’являться тут, коли гравці пройдуть фінальну битву 31 грудня.</p>'}</div>
   <div class="card" style="margin-top:14px"><h2>${IC.log} Журнал дій</h2><div class="log">${D.log.map(l=>`<div>${esc(l.t)}<br><small>${l.at?kyiv(l.at):''}</small></div>`).join('')||'<p class="hint">Поки порожньо</p>'}</div></div>`;
-  bind();if(open)openP(open,1)}
+  bind();if(open)openP(open,1);for(const k in KEEP){const e=document.getElementById(k);if(e&&KEEP[k]!=='')e.value=KEEP[k]}if(FOC){const e=document.getElementById(FOC);if(e&&e.focus)e.focus()}}
 function pRow(p,inv){return`<div class="pl" data-u="${p.uid}"><span class="av" style="${p.photo?`background-image:url(${esc(p.photo)})`:''}">${p.photo?'':esc((p.name||'?')[0])}</span><span class="nm"><b>${esc(inv||p.name)}</b><small>${esc(p.email)} · ${ago(p.lastSeen)}</small></span>${p.tester?'<span class="tag t">тестер</span>':''}<span class="st"><b>стадія ${p.stage||0}/10</b>${p.prestige||0} престижу</span></div>`}
 function bind(){const D=API.get();
   $('#laS').onclick=async()=>{const v=$('#la').value;if(!v)return;await API.setConfig({launchAt:fromLocalInput(v)});toast('Дату запуску змінено')};
   $('#oa').onclick=async()=>{const v=!D.config.openAll;if(v&&!confirm('Відкрити гру всім гравцям зараз?'))return;await API.setConfig({openAll:v});toast(v?'Гру відкрито всім':'Знову за таймером')};
   $('#mn').onclick=async()=>{const v=!D.config.maintenance;await API.setConfig({maintenance:v});toast(v?'Гру закрито на обслуговування':'Гру знову відкрито')};
+  $('#aG').onclick=async()=>{const D=API.get(),w=Math.max(0,Math.min(1000,+$('#aw').value||0)),sf=Math.max(0,Math.min(5000,+$('#as').value||0)),sp=Math.max(0,Math.min(20,+$('#ap').value||0)),n=$('#an').value.trim();
+    if(!w&&!sf&&!sp)return toast('Вкажи кількість');if(!confirm(`Надіслати всім ${D.players.length} гравцям: ${w?'+'+w+' паличок ':''}${sf?'+'+sf+' сніжинок ':''}${sp?'+'+sp+' прокрутів':''}?`))return;
+    const b=$('#aG');b.disabled=true;b.textContent='Надсилаю…';let k=0;for(const p of D.players){try{await API.grant(p.uid,w,sf,n,sp);k++}catch(e){console.warn(e)}}
+    ['aw','as','ap','an'].forEach(i=>{const e=$('#'+i);if(e)e.value=''});toast('Надіслано '+k+' гравцям 💌');b.disabled=false};
   $('#mmS').onclick=async()=>{await API.setConfig({mntMsg:$('#mm').value.trim()});toast('Текст збережено')};
   document.querySelectorAll('.pl[data-u]').forEach(e=>e.onclick=()=>openP(e.dataset.u));
   const o=$('#out');if(o)o.onclick=()=>API.signOut()}
@@ -176,16 +184,16 @@ function openP(uid,keep){const p=API.get().players.find(x=>x.uid===uid);if(!p)re
   $('#sh').innerHTML=`<div class="hd"><span class="av" style="${p.photo?`background-image:url(${esc(p.photo)})`:''}">${p.photo?'':esc((p.name||'?')[0])}</span><span style="flex:1"><b>${esc(p.name)}</b><small>${esc(p.email)}<br>зареєстрований ${p.joinedAt?kyiv(p.joinedAt):'—'} · заходив ${ago(p.lastSeen)}</small></span><button class="btn l s" id="pc">Закрити</button></div>
    <div class="stats"><div><b>${p.stage||0}/10</b><small>стадія</small></div><div><b>${p.prestige||0}</b><small>престиж</small></div><div><b>${p.wands||0}</b><small>палички</small></div><div><b>${p.sf||0}</b><small>сніжинки</small></div></div>
    <label>Ігри по днях</label><div class="days">${GN.map((n,i)=>{const r=d[i+1];return`<div class="${r&&r.f>=1?'ok':''}" title="${n}"><b>${r?Math.round(r.f*100)+'%':'—'}</b>${22+i} груд</div>`}).join('')}</div>
-   <label>Нарахувати</label><div class="row"><input type="number" id="gw" placeholder="палички" min="0" max="1000"><input type="number" id="gs" placeholder="сніжинки" min="0" max="5000"></div>
-   <div class="quick"><button class="btn l s" data-q="w,10">${IC.wand}+10</button><button class="btn l s" data-q="w,50">${IC.wand}+50</button><button class="btn l s" data-q="s,50">${IC.snow}+50</button><button class="btn l s" data-q="s,200">${IC.snow}+200</button></div>
+   <label>Нарахувати</label><div class="row"><input type="number" id="gw" placeholder="палички" min="0" max="1000"><input type="number" id="gs" placeholder="сніжинки" min="0" max="5000"><input type="number" id="gp" placeholder="прокрути" min="0" max="20"></div>
+   <div class="quick"><button class="btn l s" data-q="w,10">${IC.wand}+10</button><button class="btn l s" data-q="w,50">${IC.wand}+50</button><button class="btn l s" data-q="s,50">${IC.snow}+50</button><button class="btn l s" data-q="s,200">${IC.snow}+200</button><button class="btn l s" data-q="p,1">+1 прокрут</button></div>
    <input id="gn" placeholder="коментар (необов’язково), напр. «компенсація за баг»" style="margin-top:8px"><button class="btn g" id="gG" style="margin-top:8px;width:100%">Нарахувати</button>
-   <div class="hint">Гравець отримає нарахування при наступному відкритті гри — з повідомленням і коментарем.</div>
+   <div class="hint">Подарунок прийде гравцю листом на пошту в грі — він натисне «Забрати». Коментар буде видно в листі.</div>
    <div class="sw" style="margin-top:8px"><span><b>Тестовий акаунт</b><small>ранній доступ і вхід під час обслуговування</small></span><button class="tg ${p.tester?'on':''}" id="pt"></button></div>
    <button class="btn r" id="pr" style="width:100%;margin-top:6px">Скинути прогрес</button><div class="hint">Стадія, ресурси, іграшки й результати ігор повернуться до початку. Скасувати не можна.</div>`;
   $('#ov').classList.add('on');$('#sh').scrollTop=scroll;
   $('#pc').onclick=()=>{open=null;$('#ov').classList.remove('on')};$('#ov').onclick=e=>{if(e.target.id==='ov'){open=null;$('#ov').classList.remove('on')}};
-  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.q.split(','),el=k==='w'?$('#gw'):$('#gs');el.value=(+el.value||0)+ +v});
-  $('#gG').onclick=async()=>{const w=Math.max(0,Math.min(1000,+$('#gw').value||0)),s=Math.max(0,Math.min(5000,+$('#gs').value||0));if(!w&&!s)return toast('Вкажи кількість');await API.grant(uid,w,s,$('#gn').value.trim());toast('Нараховано '+p.name)};
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.q.split(','),el=k==='w'?$('#gw'):k==='p'?$('#gp'):$('#gs');el.value=(+el.value||0)+ +v});
+  $('#gG').onclick=async()=>{const w=Math.max(0,Math.min(1000,+$('#gw').value||0)),s=Math.max(0,Math.min(5000,+$('#gs').value||0)),sp=Math.max(0,Math.min(20,+$('#gp').value||0));if(!w&&!s&&!sp)return toast('Вкажи кількість');await API.grant(uid,w,s,$('#gn').value.trim(),sp);toast('Нараховано '+p.name)};
   $('#pt').onclick=async()=>{await API.setTester(uid,!p.tester);toast(p.tester?'Більше не тестер':'Тепер тестер')};
   $('#pr').onclick=async()=>{const n=prompt(`Щоб скинути прогрес, введи ім’я гравця: ${p.name}`);if(n!==p.name)return n!==null&&toast('Ім’я не збігається');await API.reset(uid);toast('Прогрес скинуто')}}
 function loginScreen(err){$('#app').innerHTML=`<div class="card login"><h2 style="justify-content:center">Адмінка GAYМЕРИ</h2><p class="hint">Увійди акаунтом адміністратора</p><button class="gbtn" id="gl">${G}Увійти через Google</button>${err?`<p class="hint" style="color:#c8303f">${err}</p>`:''}</div>`;$('#gl').onclick=()=>API.signIn().catch(e=>{console.warn(e);if(e&&/popup-closed|cancelled-popup/.test(e.code||''))return;loginScreen('Не вдалося увійти: '+esc((e&&(e.code||e.message))||'невідома помилка'))})}
