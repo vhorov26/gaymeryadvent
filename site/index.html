@@ -2318,16 +2318,17 @@ body{position:fixed;inset:0;width:100%;height:100%;min-height:0!important;overfl
 #pn .day .di .qi{width:52px!important;height:52px!important;filter:drop-shadow(0 2px 2px #7a3f1d40)}
 
 :root{--limg:url(a/a86617fd04e2.webp)!important}
-.lui{top:calc(14px + env(safe-area-inset-top,0px));justify-content:flex-end}
-.llogo{display:block;width:min(92vw,430px);max-height:34vh;object-fit:contain;align-self:center;margin:auto 0;filter:drop-shadow(0 10px 18px #0007);animation:llg 3.2s ease-in-out infinite}
-@keyframes llg{50%{transform:translateY(-6px)}}
-.lscroll{width:min(74vw,300px)!important;align-self:center;aspect-ratio:1.535!important;margin:0 0 10px!important}
+.llogo{position:absolute;left:50%;top:50%;width:min(88vw,420px);transform:translate(-50%,-50%);filter:drop-shadow(0 10px 18px #0007);animation:llg 3.2s ease-in-out infinite;pointer-events:none;z-index:1}
+@keyframes llg{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,calc(-50% - 6px))}}
+.lui{z-index:2}
+.lscroll{width:min(70vw,290px)!important;align-self:center;aspect-ratio:1.535!important;margin:0 0 8px!important}
 .lscroll .scrollart{inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;filter:drop-shadow(0 8px 12px #0007)}
 .lscroll .lpap{inset:24% 11% 22%!important}
 .lscroll .hd{font-size:clamp(10px,4.2cqw,14px)!important;margin-bottom:4px!important}
-.lscroll .tx{font-size:clamp(14px,6.4cqw,21px)!important;line-height:1.15!important}
+.lscroll .tx{font-size:clamp(13px,6.4cqw,21px)!important;line-height:1.15!important}
 .lscroll::before{display:none}
-@media (max-height:700px){.lscroll{width:min(64vw,250px)!important}.llogo{max-height:30vh}}
+@media (max-height:760px){.llogo{width:min(72vw,330px)}.lscroll{width:min(60vw,240px)!important}}
+@media (max-height:690px){.llogo{width:min(68vw,280px)}.lscroll{width:min(54vw,215px)!important;margin-bottom:4px!important}}
 
 /* ===== правки 5 грудня ===== */
 .idlg .igar{background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMjYiPjxwYXRoIGQ9Ik0wIDNRNjAgMjMgMTIwIDMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNmNmIyYSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNMCA0LjRRNjAgMjEgMTIwIDQuNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmM0ZjFjIiBzdHJva2Utd2lkdGg9Ii45Ii8+PHJlY3QgeD0iMTIuNiIgeT0iNi4yIiB3aWR0aD0iNC44IiBoZWlnaHQ9IjMuNiIgcng9IjEiIGZpbGw9IiNjOTlhM2EiIHN0cm9rZT0iIzdhNTIxNCIgc3Ryb2tlLXdpZHRoPSIuNiIvPjxlbGxpcHNlIGN4PSIxNS4wIiBjeT0iMTMuOSIgcng9IjMuOSIgcnk9IjUiIGZpbGw9IiNmZjZmOWEiIHN0cm9rZT0iIzAwMDAwMDMzIiBzdHJva2Utd2lkdGg9Ii42Ii8+PGVsbGlwc2UgY3g9IjEzLjgiIGN5PSIxMi4xIiByeD0iMS4xIiByeT0iMS44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuNzUiLz48cmVjdCB4PSI0Mi42IiB5PSIxMC41IiB3aWR0aD0iNC44IiBoZWlnaHQ9IjMuNiIgcng9IjEiIGZpbGw9IiNjOTlhM2EiIHN0cm9rZT0iIzdhNTIxNCIgc3Ryb2tlLXdpZHRoPSIuNiIvPjxlbGxpcHNlIGN4PSI0NS4wIiBjeT0iMTguMiIgcng9IjMuOSIgcnk9IjUiIGZpbGw9IiNmZmNmNGEiIHN0cm9rZT0iIzAwMDAwMDMzIiBzdHJva2Utd2lkdGg9Ii42Ii8+PGVsbGlwc2UgY3g9IjQzLjgiIGN5PSIxNi40IiByeD0iMS4xIiByeT0iMS44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuNzUiLz48cmVjdCB4PSI3Mi42IiB5PSIxMC41IiB3aWR0aD0iNC44IiBoZWlnaHQ9IjMuNiIgcng9IjEiIGZpbGw9IiNjOTlhM2EiIHN0cm9rZT0iIzdhNTIxNCIgc3Ryb2tlLXdpZHRoPSIuNiIvPjxlbGxpcHNlIGN4PSI3NS4wIiBjeT0iMTguMiIgcng9IjMuOSIgcnk9IjUiIGZpbGw9IiM3ZWUwYjQiIHN0cm9rZT0iIzAwMDAwMDMzIiBzdHJva2Utd2lkdGg9Ii42Ii8+PGVsbGlwc2UgY3g9IjczLjgiIGN5PSIxNi40IiByeD0iMS4xIiByeT0iMS44IiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuNzUiLz48cmVjdCB4PSIxMDIuNiIgeT0iNi4yIiB3aWR0aD0iNC44IiBoZWlnaHQ9IjMuNiIgcng9IjEiIGZpbGw9IiNjOTlhM2EiIHN0cm9rZT0iIzdhNTIxNCIgc3Ryb2tlLXdpZHRoPSIuNiIvPjxlbGxpcHNlIGN4PSIxMDUuMCIgY3k9IjEzLjkiIHJ4PSIzLjkiIHJ5PSI1IiBmaWxsPSIjYjk5YmZmIiBzdHJva2U9IiMwMDAwMDAzMyIgc3Ryb2tlLXdpZHRoPSIuNiIvPjxlbGxpcHNlIGN4PSIxMDMuOCIgY3k9IjEyLjEiIHJ4PSIxLjEiIHJ5PSIxLjgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii43NSIvPjwvc3ZnPg==) 0 0/120px 26px repeat-x!important;height:28px;top:0}
@@ -2432,7 +2433,7 @@ body{position:fixed;inset:0;width:100%;height:100%;min-height:0!important;overfl
 <g fill="#e8344a" stroke="#8a1a2c" stroke-width="1.2"><circle cx="23.5" cy="27" r="4.6"/><circle cx="31.5" cy="27" r="4.6"/><circle cx="27.5" cy="32.5" r="4.6"/></g>
 <g fill="#fff" opacity=".85"><circle cx="22" cy="25.5" r="1.1"/><circle cx="30" cy="25.5" r="1.1"/><circle cx="26" cy="31" r="1.1"/></g></symbol></defs></svg>
 <div id="load"><div class="lbg"></div><div class="limg"></div><h1 class="sr">GAYМЕРИ адвент 2027</h1>
- <div class="lui"><img class="llogo" src="a/3bee0e2520e0.webp" alt="GAYМЕРИ адвент 2027">
+ <img class="llogo" src="a/3bee0e2520e0.webp" alt="GAYМЕРИ адвент 2027"><div class="lui">
   <div class="lscroll" id="scrollScene"><img class="scrollart" id="scrollArt" alt="" decoding="sync" data-src="a/e43db9b44219.webp"><div class="lpap"><div class="hd">Передбачення</div><div class="tx" id="lpred"></div></div></div>
   <div class="lbar" id="lbar"><svg class="lh l"><use href="#holly"/></svg><svg class="lh r"><use href="#holly"/></svg>
    <div class="ltrack"><div class="lfill" id="lb"></div><i class="lknob"></i></div></div>
