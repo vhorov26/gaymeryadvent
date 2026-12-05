@@ -109,6 +109,7 @@ function demoAPI(){
     delInvite:async email=>{D.invites=D.invites.filter(i=>i.email!==email);lg('Прибрано запрошення '+email);emit()},
     grant:async(uid,w,sf,note,sp=0)=>{const p=D.players.find(p=>p.uid===uid);p.wands+=w;p.sf+=sf;lg(`Нараховано ${p.name}: ${w?'+'+w+' паличок ':''}${sf?'+'+sf+' сніжинок':''}${note?' ('+note+')':''}`);emit()},
     reset:async uid=>{const p=D.players.find(p=>p.uid===uid);Object.assign(p,{stage:0,prestige:0,wands:100,sf:0,days:{}});lg('Скинуто прогрес '+p.name);emit()},
+    del:async uid=>{const i=D.players.findIndex(p=>p.uid===uid);lg('Видалено '+D.players[i].name);D.players.splice(i,1);emit()},
     setTester:async(uid,v)=>{D.players.find(p=>p.uid===uid).tester=v;lg((v?'Тестер: ':'Не тестер: ')+uid);emit()}}
 }
 async function fbAPI(){
@@ -130,6 +131,8 @@ async function fbAPI(){
     grant:async(uid,w,sf,note,sp=0)=>{await fs.addDoc(fs.collection(db,'players',uid,'grants'),{w,sf,sp,note:note||'',by:ME.email,at:fs.serverTimestamp(),applied:false});lg(`Нараховано ${(D.players.find(p=>p.uid===uid)||{}).name||uid}: +${w} паличок, +${sf} сніжинок, +${sp} прокрутів`)},
     // скидання: гра побачить новий resetAt і почне з нуля
     reset:async uid=>{await fs.updateDoc(fs.doc(db,'players',uid),{resetAt:fs.serverTimestamp(),stage:0,prestige:0,wands:100,sf:0,days:{}});lg('Скинуто прогрес '+uid)},
+    del:async uid=>{const p=D.players.find(p=>p.uid===uid)||{};for(const c of ['save','grants','mail']){const q=await fs.getDocs(fs.collection(db,'players',uid,c));for(const d of q.docs)await fs.deleteDoc(d.ref)}
+      try{await fs.deleteDoc(fs.doc(db,'wishes',uid))}catch(e){}await fs.setDoc(fs.doc(db,'deleted',uid),{at:fs.serverTimestamp(),by:ME.email});await fs.deleteDoc(fs.doc(db,'players',uid));lg('Видалено гравця '+(p.name||uid)+' ('+(p.email||'')+')')},
     setTester:async(uid,v)=>{await fs.updateDoc(fs.doc(db,'players',uid),{tester:v});lg((v?'Тестер: ':'Не тестер: ')+uid)}}
 }
 
@@ -189,12 +192,14 @@ function openP(uid,keep){const p=API.get().players.find(x=>x.uid===uid);if(!p)re
    <input id="gn" placeholder="коментар (необов’язково), напр. «компенсація за баг»" style="margin-top:8px"><button class="btn g" id="gG" style="margin-top:8px;width:100%">Нарахувати</button>
    <div class="hint">Подарунок прийде гравцю листом на пошту в грі — він натисне «Забрати». Коментар буде видно в листі.</div>
    <div class="sw" style="margin-top:8px"><span><b>Тестовий акаунт</b><small>ранній доступ і вхід під час обслуговування</small></span><button class="tg ${p.tester?'on':''}" id="pt"></button></div>
-   <button class="btn r" id="pr" style="width:100%;margin-top:6px">Скинути прогрес</button><div class="hint">Стадія, ресурси, іграшки й результати ігор повернуться до початку. Скасувати не можна.</div>`;
+   <button class="btn r" id="pr" style="width:100%;margin-top:6px">Скинути прогрес</button><div class="hint">Стадія, ресурси, іграшки й результати ігор повернуться до початку. Скасувати не можна.</div>
+   <button class="btn r" id="pd" style="width:100%;margin-top:10px;background:#7a1020">Видалити гравця</button><div class="hint">Гравець зникне зі списку й рейтингів. Якщо він знову відкриє гру — зареєструється з нуля.</div>`;
   $('#ov').classList.add('on');$('#sh').scrollTop=scroll;
   $('#pc').onclick=()=>{open=null;$('#ov').classList.remove('on')};$('#ov').onclick=e=>{if(e.target.id==='ov'){open=null;$('#ov').classList.remove('on')}};
   document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.q.split(','),el=k==='w'?$('#gw'):k==='p'?$('#gp'):$('#gs');el.value=(+el.value||0)+ +v});
   $('#gG').onclick=async()=>{const w=Math.max(0,Math.min(1000,+$('#gw').value||0)),s=Math.max(0,Math.min(5000,+$('#gs').value||0)),sp=Math.max(0,Math.min(20,+$('#gp').value||0));if(!w&&!s&&!sp)return toast('Вкажи кількість');await API.grant(uid,w,s,$('#gn').value.trim(),sp);toast('Нараховано '+p.name)};
   $('#pt').onclick=async()=>{await API.setTester(uid,!p.tester);toast(p.tester?'Більше не тестер':'Тепер тестер')};
+  $('#pd').onclick=async()=>{const n=prompt(`Щоб ВИДАЛИТИ гравця, введи його ім’я: ${p.name}`);if(n!==p.name)return n!==null&&toast('Ім’я не збігається');open=null;$('#ov').classList.remove('on');try{await API.del(uid);toast('Гравця видалено')}catch(e){console.warn(e);toast('Не вдалося: '+(e.code||e.message))}};
   $('#pr').onclick=async()=>{const n=prompt(`Щоб скинути прогрес, введи ім’я гравця: ${p.name}`);if(n!==p.name)return n!==null&&toast('Ім’я не збігається');await API.reset(uid);toast('Прогрес скинуто')}}
 function loginScreen(err){$('#app').innerHTML=`<div class="card login"><h2 style="justify-content:center">Адмінка GAYМЕРИ</h2><p class="hint">Увійди акаунтом адміністратора</p><button class="gbtn" id="gl">${G}Увійти через Google</button>${err?`<p class="hint" style="color:#c8303f">${err}</p>`:''}</div>`;$('#gl').onclick=()=>API.signIn().catch(e=>{console.warn(e);if(e&&/popup-closed|cancelled-popup/.test(e.code||''))return;loginScreen('Не вдалося увійти: '+esc((e&&(e.code||e.message))||'невідома помилка'))})}
 (async()=>{API=FIREBASE_CONFIG?await fbAPI():demoAPI();

@@ -5512,7 +5512,8 @@ async function netBoot(){wMsg('');wEl('wtcap').innerHTML='Підключаємо
     wEl('lgg').onclick=wEl('wtg').onclick=()=>{location.href='login.html'};
     au.onAuthStateChanged(NET.A,async u=>{if(!u){NET.ready=false;NET.auth=false;waitUI();return}NET.auth=true;gate(false);
       NET.u=u;wBtns('none');wEl('wtcap').innerHTML='Реєструємо…';const em=(u.email||'').toLowerCase();
-      try{const pr=fs.doc(NET.db,'players',u.uid);let ps=await fs.getDoc(pr);
+      try{try{const dz=fs.doc(NET.db,'deleted',u.uid),dd=await fs.getDoc(dz);if(dd.exists()){await fs.deleteDoc(dz);localStorage.removeItem('gm27');return location.reload()}}catch(e){}
+        const pr=fs.doc(NET.db,'players',u.uid);let ps=await fs.getDoc(pr);
         if(!ps.exists()){const nm=(u.displayName||em.split('@')[0]||'Друг').split(' ')[0].slice(0,16);await fs.setDoc(pr,{email:em,name:nm,photo:u.photoURL||'',av:S.av||0,stage:0,prestige:0,wands:S.wands,sf:S.sf,joinedAt:fs.serverTimestamp(),lastSeen:fs.serverTimestamp()});
           if(!S.uid||S.uid!==u.uid){if(!S.name||S.name==='Друг')S.name=nm}}
         else await fs.updateDoc(pr,{lastSeen:fs.serverTimestamp()});
@@ -5527,7 +5528,7 @@ async function netBoot(){wMsg('');wEl('wtcap').innerHTML='Підключаємо
         fs.onSnapshot(fs.collection(NET.db,'players'),netFriends);
         fs.onSnapshot(fs.query(fs.collection(NET.db,'players',u.uid,'grants'),fs.where('applied','==',false)),netGrants);
         fs.onSnapshot(fs.collection(NET.db,'players',u.uid,'mail'),netMail);
-        fs.onSnapshot(pr,s=>{const x=s.data()||{};NET.tester=!!x.tester;const r2=x.resetAt&&x.resetAt.toMillis?x.resetAt.toMillis():0;if(r2>(S.rst||0)){localStorage.setItem('gm27',JSON.stringify({uid:u.uid,rst:r2,name:x.name,av:x.av||0,intro:1,started:1}));location.reload()}waitUI();mntUI()});
+        fs.onSnapshot(pr,s=>{if(!s.exists()){localStorage.removeItem('gm27');return location.reload()}const x=s.data()||{};NET.tester=!!x.tester;const r2=x.resetAt&&x.resetAt.toMillis?x.resetAt.toMillis():0;if(r2>(S.rst||0)){localStorage.setItem('gm27',JSON.stringify({uid:u.uid,rst:r2,name:x.name,av:x.av||0,intro:1,started:1}));location.reload()}waitUI();mntUI()});
         setInterval(()=>netSync(),5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)netSync(1)});netSync(1)
       }catch(e){console.warn(e);wMsg('Не вдалося з’єднатися з сервером. Перевір інтернет і онови сторінку.')}})
   }catch(e){console.warn(e);wMsg('Не вдалося завантажити гру. Перевір інтернет і онови сторінку.')}}
