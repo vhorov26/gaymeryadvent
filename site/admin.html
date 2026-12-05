@@ -112,13 +112,14 @@ function demoAPI(){
 }
 async function fbAPI(){
   const V='10.12.2',app=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),au=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),fs=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
-  const A=app.initializeApp(FIREBASE_CONFIG),auth=au.getAuth(A),db=fs.getFirestore(A);const D={config:{launchAt:Date.UTC(2026,11,22,14,0)},invites:[],players:[],log:[]};let subs=[];const emit=()=>subs.forEach(f=>f());let started=0;
+  const A=app.initializeApp(Object.assign({},FIREBASE_CONFIG,location.protocol==='https:'&&!/localhost/.test(location.hostname)?{authDomain:location.host}:{})),auth=au.getAuth(A),db=fs.getFirestore(A);const D={config:{launchAt:Date.UTC(2026,11,22,14,0)},invites:[],players:[],log:[]};let subs=[];const emit=()=>subs.forEach(f=>f());let started=0;
   const start=()=>{if(started)return;started=1;
     fs.onSnapshot(fs.doc(db,'config','game'),s=>{const c=s.data()||{};D.config={...c,launchAt:c.launchAt?.toMillis?.()??c.launchAt??Date.UTC(2026,11,22,14,0)};emit()});
     fs.onSnapshot(fs.collection(db,'players'),s=>{D.players=s.docs.map(d=>{const x=d.data();return{uid:d.id,...x,joinedAt:x.joinedAt?.toMillis?.(),lastSeen:x.lastSeen?.toMillis?.()}});emit()});
     fs.onSnapshot(fs.query(fs.collection(db,'adminLog'),fs.orderBy('at','desc'),fs.limit(60)),s=>{D.log=s.docs.map(d=>({t:d.data().t,at:d.data().at?.toMillis?.()}));emit()})};
   const lg=t=>fs.addDoc(fs.collection(db,'adminLog'),{t,by:ME.email,at:fs.serverTimestamp()});
-  return{signIn:()=>au.signInWithPopup(auth,new au.GoogleAuthProvider()),signOut:()=>au.signOut(auth),
+  au.getRedirectResult(auth).catch(e=>loginScreen('Не вдалося увійти: '+esc(e.code||e.message||'')));
+  return{signIn:()=>{const pv=new au.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});return au.signInWithPopup(auth,pv).catch(e=>{if(/popup-blocked|operation-not-supported/.test(e.code||''))return au.signInWithRedirect(auth,pv);throw e})},signOut:()=>au.signOut(auth),
     onAuth:f=>au.onAuthStateChanged(auth,u=>{if(u&&ADMINS.includes(u.email))start();f(u&&{email:u.email,name:u.displayName,photo:u.photoURL,uid:u.uid})}),
     watch:f=>{subs.push(f);f()},get:()=>D,
     setConfig:async c=>{const x={...c};if(x.launchAt)x.launchAt=fs.Timestamp.fromMillis(x.launchAt);await fs.setDoc(fs.doc(db,'config','game'),x,{merge:true});lg('Налаштування: '+Object.keys(c).join(', '))},

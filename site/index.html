@@ -5193,7 +5193,7 @@ if(ASSETS.bg){document.body.classList.add('bg');document.body.style.setProperty(
 place();render();mountHero();requestAnimationFrame(heroLoop);setInterval(()=>{if(!document.hidden)tick()},1000);tick();
 // ===== екран реєстрації й очікування: до 22 грудня 16:00 (Київ) — відлік, вхід через Google; без передбачень =====
 const ADV=new Date(Date.UTC(2026,11,22,14,0));
-window.WAITON=true;
+window.WAITON=RELEASE||Date.now()<ADV.getTime()||!S.auth;
 const wPl=(n,f)=>{const a=n%100,b=n%10;return a>10&&a<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
 function waitUI(){const ms=ADV-Date.now(),open=ms<=0,w2=$('#wtn2');if(!w2)return;
   if(open){$('#wtn1').textContent='Адвент';w2.innerHTML='<span class="wnt">відкрито!</span>';$('#wtcap').innerHTML=S.auth?'Заходь — гра вже чекає!':'Увійди, щоб приєднатися до гри'}
@@ -5225,7 +5225,7 @@ const LOAD_MS=8500; // тривалість завантаження, мс — �
  window.LDGO=()=>{t0=performance.now();requestAnimationFrame(step)};if(!window.WAITON)LDGO()}
 
 // ===== МЕРЕЖА: Firebase — вхід Google, збереження, друзі, пошта, адмінка =====
-const FBC={apiKey:"AIzaSyA8EF8nUOLHSr3APeFGIQ7Ni8IiajqvR3k",authDomain:"gaymery-advent.firebaseapp.com",projectId:"gaymery-advent",storageBucket:"gaymery-advent.firebasestorage.app",messagingSenderId:"406287051189",appId:"1:406287051189:web:307762af4d7821363791fc"},NETV='10.12.2';
+const FBC=RELEASE?Object.assign({apiKey:"AIzaSyA8EF8nUOLHSr3APeFGIQ7Ni8IiajqvR3k",authDomain:"gaymery-advent.firebaseapp.com",projectId:"gaymery-advent",storageBucket:"gaymery-advent.firebasestorage.app",messagingSenderId:"406287051189",appId:"1:406287051189:web:307762af4d7821363791fc"},/^https:$/.test(location.protocol)&&!/localhost|127\.0\.0\.1/.test(location.hostname)?{authDomain:location.host}:{}):null,NETV='10.12.2';
 const NET={u:null,db:null,F:null,A:null,off:0,cfg:{},me:null,tester:false,ready:false,last:'',pubStage:null};
 window.NETON=!!FBC;window.NET=NET;
 const nowS=()=>Date.now()+NET.off;
@@ -5279,7 +5279,11 @@ async function netBoot(){wMsg('');wEl('wtcap').innerHTML='Підключаємо
   try{const[app,au,fs]=await Promise.all(['app','auth','firestore'].map(m=>import(`https://www.gstatic.com/firebasejs/${NETV}/firebase-${m}.js`)));
     const A=app.initializeApp(FBC);NET.A=au.getAuth(A);NET.db=fs.getFirestore(A);NET.F=fs;
     fs.onSnapshot(fs.doc(NET.db,'config','game'),s=>{const c=s.data()||{};NET.cfg={...c,launchAt:c.launchAt&&c.launchAt.toMillis?c.launchAt.toMillis():(c.launchAt||ADV.getTime())};waitUI();mntUI()});
-    wEl('wtg').onclick=()=>au.signInWithPopup(NET.A,new au.GoogleAuthProvider()).catch(e=>{if(e&&e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')toast('Не вдалося увійти. Спробуй ще раз')});
+    wEl('wtg').onclick=()=>{const pv=new au.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});
+      au.signInWithPopup(NET.A,pv).catch(e=>{const c=(e&&e.code)||'';console.warn(e);
+        if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c))return au.signInWithRedirect(NET.A,pv);
+        if(!/popup-closed-by-user|cancelled-popup-request/.test(c))wMsg('Не вдалося увійти ('+(c||e.message||'помилка').replace(/[<>&]/g,'')+'). Спробуй ще раз або відкрий сайт у Chrome/Safari.')})};
+    au.getRedirectResult(NET.A).catch(e=>wMsg('Не вдалося увійти ('+String(e&&e.code||'').replace(/[<>&]/g,'')+')'));
     au.onAuthStateChanged(NET.A,async u=>{if(!u){NET.ready=false;wBtns(inApp()?'none':'login');waitUI();return}
       NET.u=u;wBtns('none');wEl('wtcap').innerHTML='Реєструємо…';const em=(u.email||'').toLowerCase();
       try{const pr=fs.doc(NET.db,'players',u.uid);let ps=await fs.getDoc(pr);
