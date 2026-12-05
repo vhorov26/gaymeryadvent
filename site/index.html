@@ -2595,7 +2595,7 @@ const rn=(k,s)=>{const v=Math.sin(k*91.7+s*13.3)*43758.5453;return v-Math.floor(
 function avFxHTML(t){let o='';const P=(x,y,s,a,tt,d,cls,extra)=>{o+=`<i class="${cls}" style="--x:${x}%;--y:${y}%;--s:${s}%;--a:${a};--t:${tt}s;--d:${d}s;${extra||''}"></i>`};
   const per=k=>{const u=((k%1)+1)%1*4,w=86,hh=86;if(u<1)return[7+u*w,14];if(u<2)return[93,14+(u-1)*hh];if(u<3)return[93-(u-2)*w,100];return[7,100-(u-3)*hh]};
   if(t==='snow')for(let k=0;k<8;k++)P(6+rn(k,1)*88,6+rn(k,2)*12,7+rn(k,3)*3,'fxd',5+rn(k,4)*3,-rn(k,5)*7,'m-flake');
-  if(t==='dots')for(let k=0;k<9;k++)P(6+rn(k,1)*88,6+rn(k,2)*10,3.6+rn(k,3)*2.4,'fxd',3.6+rn(k,4)*2.4,-rn(k,5)*6,'m-dot');
+  if(t==='dots')for(let k=0;k<9;k++)P(k%2?3+rn(k,1)*19:78+rn(k,1)*19,6+rn(k,2)*10,3.6+rn(k,3)*2.4,'fxd',3.6+rn(k,4)*2.4,-rn(k,5)*6,'m-dot');
   if(t==='heart')for(let k=0;k<6;k++)P(10+rn(k,1)*80,86+rn(k,2)*8,8+rn(k,3)*4,'fxu',4.2+rn(k,4)*2.4,-rn(k,5)*6,'m-heart','--dx:'+((rn(k,6)-.5)*160|0)+'%');
   if(t==='spark')for(let k=0;k<7;k++){const[x,y]=per(k/7+.04);P(x,y,6+rn(k,3)*4,'fxt',1.8+rn(k,4)*1.6,-rn(k,5)*3,'m-spark')}
   if(t==='star')for(let k=0;k<7;k++){const[x,y]=per(k/7+.08);P(x,y,6+rn(k,3)*3,'fxt',2.2+rn(k,4)*1.6,-rn(k,5)*3,'m-star')}
@@ -4790,7 +4790,7 @@ new MutationObserver(()=>document.body.classList.toggle('ingame',$('#game').clas
 // ===== ПРОФИЛЬ, ЁЖИК, РЕЙТИНГ =====
 let tAv=0;
 function avs(){if(tFr===null)tFr=S.fr||'gold';if(S.ph)AVP['p:me']={ph:S.ph,fr:tFr};
-  $('#avs').innerHTML=[0,1,2,3,5,4,6,9,7,8].concat(AV.map((a,i)=>i).filter(i=>i>9)).map(i=>`<div class="av ${i===tAv?'on':''}" data-i="${i}" style="${avSt(i)}">${avIn(i,0)}</div>`).join('');
+  $('#avs').innerHTML=[0,1,2,3,5,4,6,9,8,7].concat(AV.map((a,i)=>i).filter(i=>i>9)).map(i=>`<div class="av ${i===tAv?'on':''}" data-i="${i}" style="${avSt(i)}">${avIn(i,0)}</div>`).join('');
   avSet($('#pbig'),tAv,1);let up=$('#avup');if(!up){const lb=document.createElement('label');lb.className='plab';lb.textContent='Своє фото';$('#avs').after(lb);up=document.createElement('div');up.id='avup';up.className='avup';lb.after(up)}
   const was=up.classList.contains('has');{const FC={none:['#ffe7ce','#f0b182'],gold:['#fff0c4','#e9b04a'],hearts:['#ffe1ec','#ff8fb4'],garland:['#e2f5df','#6fbf6a'],snow:['#e3f3ff','#8fc8f0'],stars:['#ede4ff','#b99bff'],candy:['#ffe4e4','#f07a84'],holly:['#e6f3e0','#5f9e4a']}[S.ph?tFr:'none']||['#ffe7ce','#f0b182'];up.style.setProperty('--ub',FC[0]);up.style.setProperty('--us',FC[1])}
   if(!S.ph){up.className='avup';up.innerHTML='<button class="avplus" id="avadd"><i></i></button>';$('#avadd').onclick=avPick}
