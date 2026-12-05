@@ -5501,9 +5501,12 @@ function mntUI(){const on=NET.cfg.maintenance&&!NET.tester;let m=wEl('mnt');
 function pub(){const d={};Object.entries(S.days||{}).forEach(([k,v])=>{if(v&&+k>=1&&+k<=10)d[k]={f:Math.min(1,(v.w||0)/MAXW(+k))}});
   const st=NET.pubStage==null?S.stage:Math.min(S.stage,NET.pubStage+1);NET.pubStage=st;
   return{name:S.name,av:S.av==='p:me'?'p:'+NET.u.uid:S.av,ph:S.ph||'',fr:S.fr||'',stage:st,prestige:prest(),wands:S.wands,sf:S.sf,days:d,lb:S.lb||{},pl:S.pl||[],gar:S.gar||'',top:S.top||'',tc:S.tc||'',hero:S.hero||{},lastSeen:NET.F.serverTimestamp()}}
-async function netSync(force){if(!NET.ready||VIS)return;const j=JSON.stringify(S);if(!force&&j===NET.last)return;NET.last=j;const F=NET.F;
-  try{S.at=nowS();const s=JSON.stringify(S);try{localStorage.setItem('gm27',s)}catch(e){}NET.last=s;
-    await F.setDoc(F.doc(NET.db,'players',NET.u.uid,'save','main'),{s,at:S.at});await F.updateDoc(F.doc(NET.db,'players',NET.u.uid),pub())}catch(e){console.warn('sync',e)}}
+// економна синхронізація (безкоштовний ліміт Firestore): збереження — не частіше ніж раз на 20 с,
+// публічний профіль — лише коли змінилось щось видиме друзям і не частіше ніж раз на 60 с
+async function netSync(force){if(!NET.ready||VIS)return;const F=NET.F,now=Date.now();
+  const j=JSON.stringify(S);
+  if(j!==NET.last&&(force||now-(NET.ts||0)>20000)){try{S.at=nowS();const s=JSON.stringify(S);try{localStorage.setItem('gm27',s)}catch(e){}NET.last=s;NET.ts=now;await F.setDoc(F.doc(NET.db,'players',NET.u.uid,'save','main'),{s,at:S.at})}catch(e){console.warn('save',e)}}
+  try{const P=pub();delete P.lastSeen;const pj=JSON.stringify(P);if(pj!==NET.lp&&(force||now-(NET.tp||0)>60000)){NET.lp=pj;NET.tp=now;P.lastSeen=F.serverTimestamp();await F.updateDoc(F.doc(NET.db,'players',NET.u.uid),P)}}catch(e){console.warn('pub',e)}}
 // друзі з бази замість демо
 function netFriends(snap){FRIENDS.length=0;snap.docs.forEach(d=>{if(d.id===NET.u.uid)return;const x=d.data();if(!x.name)return;
   if(x.ph&&typeof x.av==='string')AVP[x.av]={ph:x.ph,fr:x.fr||''};FRIENDS.push({uid:d.id,n:x.name,a:(typeof x.av==='string'&&!x.ph)?0:(x.av||0),stage:x.stage||0,gar:x.gar||'',top:x.top||'',tc:x.tc||'',hero:x.hero||{hat:'star'},pl:x.pl||[],lb:x.lb||{}})})}
@@ -5549,7 +5552,7 @@ async function netBoot(){wMsg('');wEl('wtcap').innerHTML='Підключаємо
         fs.onSnapshot(fs.query(fs.collection(NET.db,'players',u.uid,'grants'),fs.where('applied','==',false)),netGrants);
         fs.onSnapshot(fs.collection(NET.db,'players',u.uid,'mail'),netMail);
         fs.onSnapshot(pr,s=>{if(!s.exists()){localStorage.removeItem('gm27');return netReload()}const x=s.data()||{};NET.tester=!!x.tester;const r2=x.resetAt&&x.resetAt.toMillis?x.resetAt.toMillis():0;if(r2>getRst()){localStorage.setItem('gm27rst',String(r2));localStorage.setItem('gm27',JSON.stringify({uid:u.uid,rst:r2,at:r2,name:x.name,av:x.av||0,intro:1,started:1}));netReload()}waitUI();mntUI()});
-        setInterval(()=>netSync(),5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)netSync(1)});netSync(1)
+        setInterval(()=>netSync(),10000);document.addEventListener('visibilitychange',()=>{if(document.hidden)netSync(1)});addEventListener('pagehide',()=>netSync(1));netSync(1)
       }catch(e){console.warn(e);wMsg('Не вдалося з’єднатися з сервером. Перевір інтернет і онови сторінку.')}})
   }catch(e){console.warn(e);wMsg('Не вдалося завантажити гру. Перевір інтернет і онови сторінку.')}}
 if(FBC){wEl('wtgo').onclick=netEnter;wEl('lgg').onclick=wEl('wtg').onclick=()=>toast('Хвилинку, підключаємось…');wEl('wtest').style.display='none';netBoot();waitUI.iv=setInterval(()=>waitUI(),15000)}
