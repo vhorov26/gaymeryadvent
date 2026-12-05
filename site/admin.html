@@ -65,6 +65,7 @@ textarea{resize:vertical;min-height:64px}
 .gbtn{display:inline-flex;align-items:center;gap:10px;padding:12px 22px 12px 10px;border-radius:999px;background:#fff;border:0;font:inherit;font-size:16px;color:#2b2b38;cursor:pointer;box-shadow:0 4px 0 #c9c3e0}
 .gbtn svg{width:26px;height:26px}
 .cd{display:flex;gap:10px;margin-top:6px}.cd span{flex:1;background:#fff;border-radius:14px;padding:8px 4px;text-align:center;box-shadow:0 2px 0 var(--line)}.cd b{display:block;font-size:24px;font-weight:normal;color:var(--pur)}.cd small{font-size:11px;color:var(--mut)}
+.wish{padding:10px 12px;margin:8px 0;border-radius:14px;background:#fff3e0;box-shadow:0 2px 0 #eacfa6}.wish b{display:block}.wish small{color:#a0702a;font-size:12px}.wish p{margin:6px 0 0;white-space:pre-wrap;line-height:1.35}
 </style></head><body><div class="wrap" id="app"></div><div class="toast" id="toast"></div><div class="ov" id="ov"><div class="sh" id="sh"></div></div>
 <script type="module">
 // ================== НАЛАШТУВАННЯ ==================
@@ -112,10 +113,11 @@ function demoAPI(){
 }
 async function fbAPI(){
   const V='10.12.2',app=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),au=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),fs=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
-  const A=app.initializeApp(FIREBASE_CONFIG),auth=au.getAuth(A),db=fs.getFirestore(A);const D={config:{launchAt:Date.UTC(2026,11,22,14,0)},invites:[],players:[],log:[]};let subs=[];const emit=()=>subs.forEach(f=>f());let started=0;
+  const A=app.initializeApp(FIREBASE_CONFIG),auth=au.getAuth(A),db=fs.getFirestore(A);const D={config:{launchAt:Date.UTC(2026,11,22,14,0)},invites:[],players:[],log:[],wishes:[]};let subs=[];const emit=()=>subs.forEach(f=>f());let started=0;
   const start=()=>{if(started)return;started=1;
     fs.onSnapshot(fs.doc(db,'config','game'),s=>{const c=s.data()||{};D.config={...c,launchAt:c.launchAt?.toMillis?.()??c.launchAt??Date.UTC(2026,11,22,14,0)};emit()});
     fs.onSnapshot(fs.collection(db,'players'),s=>{D.players=s.docs.map(d=>{const x=d.data();return{uid:d.id,...x,joinedAt:x.joinedAt?.toMillis?.(),lastSeen:x.lastSeen?.toMillis?.()}});emit()});
+    fs.onSnapshot(fs.collection(db,'wishes'),s=>{D.wishes=s.docs.map(d=>{const x=d.data();return{uid:d.id,...x,at:x.at?.toMillis?.()}}).sort((a,b)=>(b.at||0)-(a.at||0));emit()});
     fs.onSnapshot(fs.query(fs.collection(db,'adminLog'),fs.orderBy('at','desc'),fs.limit(60)),s=>{D.log=s.docs.map(d=>({t:d.data().t,at:d.data().at?.toMillis?.()}));emit()})};
   const lg=t=>fs.addDoc(fs.collection(db,'adminLog'),{t,by:ME.email,at:fs.serverTimestamp()});
     return{signIn:()=>{const pv=new au.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});return au.signInWithPopup(auth,pv).catch(e=>{throw e})},signOut:()=>au.signOut(auth),
@@ -157,6 +159,8 @@ function render(){const D=API.get(),c=D.config,s=state(c);
   <div class="card" style="margin-top:14px"><h2>${IC.users} Гравці <span class="n">${D.players.length} зареєстровано</span></h2>
    ${D.players.slice().sort((x,y)=>(y.prestige||0)-(x.prestige||0)).map(p=>pRow(p)).join('')||'<p class="hint">Поки ніхто не зареєструвався. Надішли друзям посилання на гру.</p>'}
    <div class="hint">Зареєструватися може будь-хто з посиланням — через вхід Google. Натисни на гравця, щоб нарахувати ресурси, зробити тестером чи скинути прогрес.</div></div>
+  <div class="card" style="margin-top:14px"><h2>${IC.users} Побажання <span class="n">${(D.wishes||[]).length}</span></h2>
+   ${(D.wishes||[]).map(w=>`<div class="wish"><b>${esc(w.name||'Гравець')}</b><small>${w.at?kyiv(w.at):''}${w.score?' · '+w.score+' очок':''}</small><p>${esc(w.text||'')}</p></div>`).join('')||'<p class="hint">Побажання з’являться тут, коли гравці пройдуть фінальну битву 31 грудня.</p>'}</div>
   <div class="card" style="margin-top:14px"><h2>${IC.log} Журнал дій</h2><div class="log">${D.log.map(l=>`<div>${esc(l.t)}<br><small>${l.at?kyiv(l.at):''}</small></div>`).join('')||'<p class="hint">Поки порожньо</p>'}</div></div>`;
   bind();if(open)openP(open,1)}
 function pRow(p,inv){return`<div class="pl" data-u="${p.uid}"><span class="av" style="${p.photo?`background-image:url(${esc(p.photo)})`:''}">${p.photo?'':esc((p.name||'?')[0])}</span><span class="nm"><b>${esc(inv||p.name)}</b><small>${esc(p.email)} · ${ago(p.lastSeen)}</small></span>${p.tester?'<span class="tag t">тестер</span>':''}<span class="st"><b>стадія ${p.stage||0}/10</b>${p.prestige||0} престижу</span></div>`}
