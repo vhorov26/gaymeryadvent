@@ -115,7 +115,6 @@ async function fbAPI(){
   const A=app.initializeApp(FIREBASE_CONFIG),auth=au.getAuth(A),db=fs.getFirestore(A);const D={config:{},invites:[],players:[],log:[]};let subs=[];const emit=()=>subs.forEach(f=>f());let started=0;
   const start=()=>{if(started)return;started=1;
     fs.onSnapshot(fs.doc(db,'config','game'),s=>{const c=s.data()||{};D.config={...c,launchAt:c.launchAt?.toMillis?.()??c.launchAt};emit()});
-    fs.onSnapshot(fs.collection(db,'invites'),s=>{D.invites=s.docs.map(d=>({email:d.id,...d.data()}));emit()});
     fs.onSnapshot(fs.collection(db,'players'),s=>{D.players=s.docs.map(d=>{const x=d.data();return{uid:d.id,...x,joinedAt:x.joinedAt?.toMillis?.(),lastSeen:x.lastSeen?.toMillis?.()}});emit()});
     fs.onSnapshot(fs.query(fs.collection(db,'adminLog'),fs.orderBy('at','desc'),fs.limit(60)),s=>{D.log=s.docs.map(d=>({t:d.data().t,at:d.data().at?.toMillis?.()}));emit()})};
   const lg=t=>fs.addDoc(fs.collection(db,'adminLog'),{t,by:ME.email,at:fs.serverTimestamp()});
@@ -138,9 +137,7 @@ const state=c=>c.maintenance?'mnt':(c.openAll||Date.now()>=c.launchAt)?'open':'w
 const stName={open:'Гра відкрита',wait:'Очікування запуску',mnt:'Техобслуговування'};
 const ago=t=>{if(!t)return'—';const m=Math.round((Date.now()-t)/6e4);return m<1?'щойно':m<60?m+' хв тому':m<1440?Math.round(m/60)+' год тому':Math.round(m/1440)+' дн тому'};
 function render(){const D=API.get(),c=D.config,s=state(c);
-  const reg=D.invites.map(i=>({...i,p:D.players.find(p=>(p.email||'').toLowerCase()===i.email.toLowerCase())}));
-  const extra=D.players.filter(p=>!D.invites.some(i=>i.email.toLowerCase()===(p.email||'').toLowerCase()));
-  const nReg=reg.filter(r=>r.p).length,ms=c.launchAt-Date.now();
+    const ms=c.launchAt-Date.now();
   $('#app').innerHTML=`<header><h1>Адмінка GAYМЕРИ<small>адвент 2027</small></h1><span class="pill ${s}"><i></i>${stName[s]}</span>${API.demo?'<span class="pill demo">демо-режим</span>':''}<span class="who">${ME.photo?`<img src="${esc(ME.photo)}" alt="">`:''}${esc(ME.email)}</span>${API.demo?'':'<button class="btn l s" id="out">Вийти</button>'}</header>
   <div class="grid">
    <div class="card"><h2>${IC.clock} Запуск адвенту</h2>
@@ -154,15 +151,12 @@ function render(){const D=API.get(),c=D.config,s=state(c);
     <label>Повідомлення для гравців</label><textarea id="mm">${esc(c.mntMsg||'')}</textarea><button class="btn l s" id="mmS" style="margin-top:8px">Зберегти текст</button>
     <div class="hint">Тестери й ти бачать гру навіть під час обслуговування.</div></div>
    <div class="card"><h2>${IC.key} Ранній доступ</h2>
-    <div class="hint" style="margin-top:0">Тестери заходять у гру до запуску й під час техобслуговування. Познач себе або тестовий акаунт у списку учасників.</div>
+    <div class="hint" style="margin-top:0">Тестери заходять у гру до запуску й під час техобслуговування. Познач себе або тестовий акаунт у списку гравців.</div>
     ${D.players.filter(p=>p.tester).map(p=>`<div class="pl" data-u="${p.uid}"><span class="av" style="${p.photo?`background-image:url(${esc(p.photo)})`:''}">${p.photo?'':esc((p.name||'?')[0])}</span><span class="nm"><b>${esc(p.name)}</b><small>${esc(p.email)}</small></span><span class="tag t">тестер</span></div>`).join('')||'<p class="hint">Поки немає тестерів</p>'}</div>
   </div>
-  <div class="card" style="margin-top:14px"><h2>${IC.users} Учасники <span class="n">${nReg} з ${D.invites.length} зареєстровано</span></h2>
-   <div class="prog"><s style="width:${D.invites.length?nReg/D.invites.length*100:0}%"></s></div>
-   ${reg.map(r=>r.p?pRow(r.p,r.name):`<div class="pl off"><span class="av">?</span><span class="nm"><b>${esc(r.name)}</b><small>${esc(r.email)}</small></span><span class="tag no">не зареєстр.</span><button class="x" data-del="${esc(r.email)}" title="Прибрати">×</button></div>`).join('')}
-   ${extra.length?`<p class="hint">Не з цього списку:</p>`+extra.map(p=>pRow(p)).join(''):''}
-   <label>Додати учасника</label><div class="row"><input id="ie" placeholder="пошта Google"><input id="in" placeholder="ім'я"><button class="btn" id="iA">Додати</button></div>
-   <div class="hint">Увійти в гру можуть лише люди з цього списку (за поштою Google).</div></div>
+  <div class="card" style="margin-top:14px"><h2>${IC.users} Гравці <span class="n">${D.players.length} зареєстровано</span></h2>
+   ${D.players.slice().sort((x,y)=>(y.prestige||0)-(x.prestige||0)).map(p=>pRow(p)).join('')||'<p class="hint">Поки ніхто не зареєструвався. Надішли друзям посилання на гру.</p>'}
+   <div class="hint">Зареєструватися може будь-хто з посиланням — через вхід Google. Натисни на гравця, щоб нарахувати ресурси, зробити тестером чи скинути прогрес.</div></div>
   <div class="card" style="margin-top:14px"><h2>${IC.log} Журнал дій</h2><div class="log">${D.log.map(l=>`<div>${esc(l.t)}<br><small>${l.at?kyiv(l.at):''}</small></div>`).join('')||'<p class="hint">Поки порожньо</p>'}</div></div>`;
   bind();if(open)openP(open,1)}
 function pRow(p,inv){return`<div class="pl" data-u="${p.uid}"><span class="av" style="${p.photo?`background-image:url(${esc(p.photo)})`:''}">${p.photo?'':esc((p.name||'?')[0])}</span><span class="nm"><b>${esc(inv||p.name)}</b><small>${esc(p.email)} · ${ago(p.lastSeen)}</small></span>${p.tester?'<span class="tag t">тестер</span>':''}<span class="st"><b>стадія ${p.stage||0}/10</b>${p.prestige||0} престижу</span></div>`}
@@ -171,8 +165,6 @@ function bind(){const D=API.get();
   $('#oa').onclick=async()=>{const v=!D.config.openAll;if(v&&!confirm('Відкрити гру всім гравцям зараз?'))return;await API.setConfig({openAll:v});toast(v?'Гру відкрито всім':'Знову за таймером')};
   $('#mn').onclick=async()=>{const v=!D.config.maintenance;await API.setConfig({maintenance:v});toast(v?'Гру закрито на обслуговування':'Гру знову відкрито')};
   $('#mmS').onclick=async()=>{await API.setConfig({mntMsg:$('#mm').value.trim()});toast('Текст збережено')};
-  $('#iA').onclick=async()=>{const e=$('#ie').value.trim().toLowerCase(),n=$('#in').value.trim();if(!/^\S+@\S+\.\S+$/.test(e)||!n)return toast('Введи пошту й ім’я');await API.addInvite(e,n);toast('Додано '+n)};
-  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async ev=>{ev.stopPropagation();if(confirm('Прибрати '+b.dataset.del+' зі списку?'))await API.delInvite(b.dataset.del)});
   document.querySelectorAll('.pl[data-u]').forEach(e=>e.onclick=()=>openP(e.dataset.u));
   const o=$('#out');if(o)o.onclick=()=>API.signOut()}
 function openP(uid,keep){const p=API.get().players.find(x=>x.uid===uid);if(!p)return;open=uid;const d=p.days||{};

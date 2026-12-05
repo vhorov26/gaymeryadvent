@@ -2325,7 +2325,7 @@ body.vis #hud>#vfr{display:flex!important}
  <div class="wbot"><p class="wcap" id="wtcap">Адвент відкриється <b>22 грудня о 16:00</b></p>
   <button class="wtgb" id="wtg"><i class="wgl"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg></i><span>Увійти через Google</span></button>
   <div class="wtmsg" id="wtmsg" style="display:none"></div><button class="wtgb wgo" id="wtgo" style="display:none"><i class="wgoi"></i><span>Почати</span></button>
-  <div class="wtokc" id="wtok" style="display:none"><i>✓</i><span>Ти в списку учасників!<small id="wtok2">Чекай відкриття — тут з’явиться вхід у гру</small></span></div>
+  <div class="wtokc" id="wtok" style="display:none"><i>✓</i><span>Готово, ти в грі!<small id="wtok2">Чекай відкриття — тут з’явиться вхід у гру</small></span></div>
  </div>
  <button class="wtest" id="wtest" style="display:none" aria-label="Увійти в гру (тест)"><i></i><small>тест</small></button>
 </div>
@@ -5200,7 +5200,7 @@ function waitUI(){const ms=ADV-Date.now(),open=ms<=0,w2=$('#wtn2');if(!w2)return
 function waitGo(){window.WAITON=false;const w=$('#wait');w.classList.add('off');setTimeout(()=>{w.style.display='none'},800);clearInterval(waitUI.iv);window.LDGO&&LDGO()}
 // TODO: тут підключимо справжній вхід через Google (Firebase Auth: signInWithPopup(new GoogleAuthProvider()))
 function gAuth(){return Promise.resolve({demo:1,n:S.name||'Друг'})}
-$('#wtg').onclick=()=>gAuth().then(u=>{S.auth=Object.assign({at:Date.now()},u);save();if(Date.now()>=ADV.getTime())waitGo();else{waitUI();toast('Готово! Ти в списку — чекай відкриття адвенту ✨')}}).catch(()=>toast('Не вдалося увійти. Спробуй ще раз'));
+$('#wtg').onclick=()=>gAuth().then(u=>{S.auth=Object.assign({at:Date.now()},u);save();if(Date.now()>=ADV.getTime())waitGo();else{waitUI();toast('Готово! Чекай відкриття адвенту ✨')}}).catch(()=>toast('Не вдалося увійти. Спробуй ще раз'));
 $('#wtest').onclick=waitGo;
 if(window.WAITON){const w=$('#wait');w.style.display='';w.querySelector('.wtbg').style.backgroundImage='url(a/a0a84ba3a626.webp)';if(!S.real)$('#wtest').style.display='';waitUI();waitUI.iv=setInterval(waitUI,5000)}
 const M=['Запалюємо зірки…','Будимо ельфів…','Наряджаємо ялинку…','Майже готово!'];let p=0;
@@ -5277,11 +5277,9 @@ async function netBoot(){wMsg('');wEl('wtcap').innerHTML='Підключаємо
     fs.onSnapshot(fs.doc(NET.db,'config','game'),s=>{const c=s.data()||{};NET.cfg={...c,launchAt:c.launchAt&&c.launchAt.toMillis?c.launchAt.toMillis():(c.launchAt||ADV.getTime())};waitUI();mntUI()});
     wEl('wtg').onclick=()=>au.signInWithPopup(NET.A,new au.GoogleAuthProvider()).catch(e=>{if(e&&e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')toast('Не вдалося увійти. Спробуй ще раз')});
     au.onAuthStateChanged(NET.A,async u=>{if(!u){NET.ready=false;wBtns(inApp()?'none':'login');waitUI();return}
-      NET.u=u;wBtns('none');wEl('wtcap').innerHTML='Перевіряємо запрошення…';const em=(u.email||'').toLowerCase();
-      try{const inv=await fs.getDoc(fs.doc(NET.db,'invites',em));
-        if(!inv.exists()){wMsg(`Акаунта <b>${em}</b> немає в списку учасників.<br>Напиши організатору 🙂<button class="wcopy" id="wout">Увійти іншим акаунтом</button>`);wEl('wout').onclick=()=>au.signOut(NET.A).then(()=>wMsg(''));wEl('wtcap').innerHTML='';return}
-        const pr=fs.doc(NET.db,'players',u.uid);let ps=await fs.getDoc(pr);
-        if(!ps.exists()){const nm=(inv.data().name||u.displayName||'Друг').split(' ')[0];await fs.setDoc(pr,{email:em,name:nm,photo:u.photoURL||'',av:S.av||0,stage:0,prestige:0,wands:S.wands,sf:S.sf,joinedAt:fs.serverTimestamp(),lastSeen:fs.serverTimestamp()});
+      NET.u=u;wBtns('none');wEl('wtcap').innerHTML='Реєструємо…';const em=(u.email||'').toLowerCase();
+      try{const pr=fs.doc(NET.db,'players',u.uid);let ps=await fs.getDoc(pr);
+        if(!ps.exists()){const nm=(u.displayName||em.split('@')[0]||'Друг').split(' ')[0].slice(0,16);await fs.setDoc(pr,{email:em,name:nm,photo:u.photoURL||'',av:S.av||0,stage:0,prestige:0,wands:S.wands,sf:S.sf,joinedAt:fs.serverTimestamp(),lastSeen:fs.serverTimestamp()});
           if(!S.uid||S.uid!==u.uid){if(S.name==='Друг')S.name=nm}}
         else await fs.updateDoc(pr,{lastSeen:fs.serverTimestamp()});
         ps=await fs.getDoc(pr);const me=ps.data();NET.me=me;NET.tester=!!me.tester;if(me.lastSeen&&me.lastSeen.toMillis)NET.off=me.lastSeen.toMillis()-Date.now();
